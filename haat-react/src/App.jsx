@@ -1,0 +1,36 @@
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useApp } from './AppContext'
+import Navbar from './components/Navbar'
+import Footer from './components/Footer'
+import Shell from './components/Shell'
+import Home from './pages/Home'
+import Auth from './pages/Auth'
+import { ForgotPassword, VerifyCode, ResetPassword } from './components/ForgotPassword'
+import Store from './pages/Store'
+import Dashboard from './pages/Dashboard'
+import CustomerHome from './pages/CustomerHome'
+import Seller from './pages/Seller'
+import AdminPanel from './pages/AdminPanel'
+const Guard = ({ role, children }) => { const { user, role: r, home } = useApp(); return !user ? <Navigate to="/login" replace /> : r !== role ? <Navigate to={home} replace /> : children }
+const Public = ({ children }) => { const { user, home } = useApp(); return user ? <Navigate to={home} replace /> : children }
+export default function App() {
+  const { user } = useApp(), { pathname, hash } = useLocation()
+  useEffect(() => { if (!hash) window.scrollTo(0, 0) }, [pathname, hash])
+  const routes = <Routes>
+    <Route path="/" element={<Public><Home /></Public>} />
+    <Route path="/login" element={<Public><Auth mode="login" /></Public>} />
+    <Route path="/register" element={<Public><Auth mode="register" /></Public>} />
+    <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
+    <Route path="/verify-code" element={<Public><VerifyCode /></Public>} />
+    <Route path="/reset-password" element={<Public><ResetPassword /></Public>} />
+    <Route path="/store" element={<Store />} />
+    <Route path="/store/:slug" element={<Store />} />
+    <Route path="/home" element={<Guard role="customer"><CustomerHome /></Guard>} />
+    <Route path="/dashboard/*" element={<Guard role="customer"><Dashboard /></Guard>} />
+    <Route path="/seller/*" element={<Guard role="seller"><Seller /></Guard>} />
+    <Route path="/admin/*" element={<Guard role="admin"><AdminPanel /></Guard>} />
+    <Route path="*" element={<Navigate to="/" />} />
+  </Routes>
+  return user ? <Shell>{routes}</Shell> : <><Navbar /><main>{routes}</main><Footer /></>
+}

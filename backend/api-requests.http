@@ -1,0 +1,67 @@
+@host = http://localhost:8080
+
+### 1. Merchant register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Ravi", "email": "ravi@example.com", "password": "password123", "role": "merchant" }
+
+### 2. Merchant login (token copy karke neeche @token mein daalo)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "ravi@example.com", "password": "password123" }
+
+###
+@token = PASTE_MERCHANT_TOKEN_HERE
+
+### 3. Store banao
+POST {{host}}/api/stores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Ravi Fashion" }
+
+### 4. Product add karo
+POST {{host}}/api/stores/ravi-fashion/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Cotton T-Shirt", "description": "Soft cotton", "price": 499.50, "stock": 20 }
+
+### 5. Public product list
+GET {{host}}/api/stores/ravi-fashion/products?q=shirt
+
+### 6. Customer register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Asha", "email": "asha@example.com", "password": "password123" }
+
+###
+@ctoken = PASTE_CUSTOMER_TOKEN_HERE
+
+### 7. Cart mein daalo
+POST {{host}}/api/cart
+Authorization: Bearer {{ctoken}}
+Content-Type: application/json
+
+{ "productId": 1, "quantity": 2 }
+
+### 8. Checkout
+POST {{host}}/api/orders/checkout
+Authorization: Bearer {{ctoken}}
+Content-Type: application/json
+
+{ "shippingAddress": "12 MG Road, Bhopal, MP 462001" }
+
+### 9. Mock payment
+POST {{host}}/api/orders/1/pay
+Authorization: Bearer {{ctoken}}
+
+### 10. Merchant order ship kare
+PATCH {{host}}/api/orders/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "SHIPPED" }
