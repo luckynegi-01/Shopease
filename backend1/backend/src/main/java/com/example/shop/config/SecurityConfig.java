@@ -2,6 +2,7 @@ package com.example.shop.config;
 
 import com.example.shop.security.JwtAuthFilter;
 import com.example.shop.security.JwtService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -35,8 +36,8 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-            		.requestMatchers("/api/health", "/api/auth/register", "/api/auth/login",
-            		        "/api/auth/forgot-password", "/api/auth/verify-reset-code", "/api/auth/reset-password").permitAll()
+                .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login",
+                        "/api/auth/forgot-password", "/api/auth/verify-reset-code", "/api/auth/reset-password").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // /mine ko public GET rule se pehle rakhna zaruri hai (order matter karta hai)
                 .requestMatchers(HttpMethod.GET, "/api/stores/mine").authenticated()
@@ -58,11 +59,11 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Development ke liye sab origins allowed. Production mein apne frontend ka domain daalo. */
+    /** CORS_ORIGINS env se aata hai. Example: https://shopease.vercel.app,https://*.vercel.app  (default "*" = sab allowed) */
     @Bean
-    CorsConfigurationSource corsConfigurationSource() {
+    CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.origins:*}") String origins) {
         CorsConfiguration c = new CorsConfiguration();
-        c.setAllowedOriginPatterns(List.of("*"));
+        c.setAllowedOriginPatterns(List.of(origins.trim().split("\\s*,\\s*")));
         c.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
         c.setAllowedHeaders(List.of("*"));
         UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
