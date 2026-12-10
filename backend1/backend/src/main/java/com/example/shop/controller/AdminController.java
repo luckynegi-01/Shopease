@@ -1,13 +1,9 @@
 package com.example.shop.controller;
 
-import com.example.shop.dto.Dtos.AdminOrderResponse;
-import com.example.shop.dto.Dtos.AdminProductResponse;
-import com.example.shop.dto.Dtos.AdminStoreResponse;
+import com.example.shop.dto.Dtos.*;
 import com.example.shop.entity.Store;
 import com.example.shop.exception.ApiException;
-import com.example.shop.repository.OrderRepository;
-import com.example.shop.repository.ProductRepository;
-import com.example.shop.repository.StoreRepository;
+import com.example.shop.repository.*;
 import com.example.shop.util.Money;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -15,15 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Map;
 
-/**
- * Sirf main admin ke liye. Users ke liye existing /api/users use hota hai,
- * order status ke liye existing PATCH /api/orders/{id}/status,
- * product hide/show ke liye existing PATCH /api/products/{id} (admin sab par kaam kar sakta hai).
- */
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
@@ -62,7 +52,6 @@ public class AdminController {
         return Map.of("ok", true);
     }
 
-    /** Active aur hidden dono products. */
     @GetMapping("/products")
     @Transactional(readOnly = true)
     public List<AdminProductResponse> products() {
@@ -78,7 +67,7 @@ public class AdminController {
         return orders.findAll(NEWEST).stream()
                 .map(o -> new AdminOrderResponse(o.getId(), o.getStore().getName(), o.getUser().getName(),
                         o.getUser().getEmail(), Money.toRupees(o.getTotalPaise()), o.getStatus().name(),
-                        o.getPaymentStatus().name(), o.getCreatedAt()))
+                        o.getPaymentStatus().name(), o.getCreatedAt(), Money.toRupees(o.commission())))
                 .toList();
     }
 }

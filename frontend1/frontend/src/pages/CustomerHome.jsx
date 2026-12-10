@@ -3,24 +3,8 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { api, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import ProductCard from '../components/ProductCard'
+import { categories, categoryOf } from '../categories'
 import { loadAll } from './Store'
-
-const categories = [
-  { name: 'Electronics', icon: '🎧', keywords: /\b(electronic|headphone|earbud|watch|keyboard|mouse|laptop|camera|phone|speaker|charger|gadget|tech)\b/i },
-  { name: 'Fashion', icon: '🧥', keywords: /\b(fashion|shirt|clothing|hoodie|jacket|dress|shoe|sneaker|bag|apparel)\b/i },
-  { name: 'Home & Living', icon: '🛋️', keywords: /\b(home|living|desk|lamp|kitchen|furniture|sofa|decor|mug|cookware)\b/i },
-  { name: 'Beauty & Personal Care', icon: '🧴', keywords: /\b(beauty|skin|personal care|cosmetic|makeup|shampoo|perfume)\b/i },
-  { name: 'Sports & Outdoors', icon: '👟', keywords: /\b(sport|outdoor|fitness|running|exercise|camping|yoga)\b/i },
-  { name: 'Toys & Games', icon: '🧸', keywords: /\b(toy|game|puzzle|plush|teddy)\b/i },
-  { name: 'Automotive', icon: '🚗', keywords: /\b(auto|automotive|car|bike|tire|wheel)\b/i },
-  { name: 'Books & Stationery', icon: '📚', keywords: /\b(book|stationery|notebook|pen|paper|journal)\b/i },
-  { name: 'Health & Wellness', icon: '💚', keywords: /\b(health|wellness|vitamin|medical|fitness tracker)\b/i },
-]
-
-function categoryOf(product) {
-  const text = `${product.title || ''} ${product.description || ''}`
-  return categories.find(category => category.keywords.test(text))?.name || 'Other'
-}
 
 function readWishlist() {
   try {
@@ -68,7 +52,7 @@ export default function CustomerHome() {
       localStorage.setItem('shopease-wishlist', JSON.stringify(next))
       setWishlist(next)
       notify(next.includes(key) ? 'Added to wishlist' : 'Removed from wishlist')
-    } catch (e) {
+    } catch {
       notify('Could not update your wishlist in this browser.', true)
     }
   }
@@ -84,7 +68,7 @@ export default function CustomerHome() {
   }
 
   const visibleProducts = showAll ? filtered : filtered.slice(0, 8)
-  const categoryCards = categories.slice(0, 8)
+  const card = product => <ProductCard key={product.id} p={product} onAdd={addToCart} onWishlist={toggleWishlist} wishlisted={wishlist.includes(String(product.id))} />
 
   return <div className="customer-layout wrap">
     <aside className="customer-sidebar" id="category-list">
@@ -123,7 +107,7 @@ export default function CustomerHome() {
 
       <section className="customer-section" id="categories">
         <div className="customer-section-heading"><div><h2>Shop by category</h2><p>Explore the things you love.</p></div><button className="text-link" onClick={() => setCategory('All')}>View all <span>→</span></button></div>
-        <div className="customer-categories">{categoryCards.map(item => <button key={item.name} className={category === item.name ? 'active' : ''} onClick={() => { setCategory(item.name); document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' }) }}>
+        <div className="customer-categories">{categories.slice(0, 8).map(item => <button key={item.name} className={category === item.name ? 'active' : ''} onClick={() => { setCategory(item.name); document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' }) }}>
           <span className="category-art">{item.icon}</span><b>{item.name}</b>
         </button>)}</div>
       </section>
@@ -137,7 +121,7 @@ export default function CustomerHome() {
         <div className="customer-section-heading"><div><h2>New arrivals</h2><p>Recently listed by our sellers.</p></div><a className="text-link" href="#products">Explore all <span>→</span></a></div>
         {loading ? <div className="customer-empty card">Loading products…</div>
           : error ? <div className="customer-empty card">{error}<br /><small>Check that the ShopEase backend is running, then refresh this page.</small></div>
-            : products.length ? <div className="grid customer-product-grid">{products.slice(0, 4).map(product => <ProductCard key={product.id} p={product} onAdd={addToCart} onWishlist={toggleWishlist} wishlisted={wishlist.includes(String(product.id))} />)}</div>
+            : products.length ? <div className="grid customer-product-grid">{products.slice(0, 4).map(card)}</div>
               : <div className="customer-empty card">No products yet. Check back soon to discover new finds.</div>}
       </section>}
 
@@ -154,7 +138,7 @@ export default function CustomerHome() {
         </div>}
         {loading ? <div className="customer-empty card">Loading products…</div>
           : error ? <div className="customer-empty card">{error}</div>
-            : visibleProducts.length ? <div className="grid customer-product-grid">{visibleProducts.map(product => <ProductCard key={product.id} p={product} onAdd={addToCart} onWishlist={toggleWishlist} wishlisted={wishlist.includes(String(product.id))} />)}</div>
+            : visibleProducts.length ? <div className="grid customer-product-grid">{visibleProducts.map(card)}</div>
               : <div className="customer-empty card">{wishlistOnly ? 'Your wishlist is empty. Tap the heart on a product to save it here.' : 'No products found. Try another search or category.'}</div>}
         {filtered.length > 8 && !showAll && <button className="btn customer-load-more" onClick={() => setShowAll(true)}>Show all {filtered.length} products</button>}
       </section>

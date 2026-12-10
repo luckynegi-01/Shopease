@@ -1,10 +1,7 @@
 package com.example.shop.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
+import lombok.*;
 import java.time.Instant;
 
 @Entity
@@ -13,26 +10,19 @@ import java.time.Instant;
 public class Product {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "store_id")
     private Store store;
-
     @Column(nullable = false)
     private String title;
-
     @Column(length = 2000)
     private String description = "";
-
     @Column(nullable = false)
     private long pricePaise;
-
     @Column(nullable = false)
     private int stock;
-
     private String imageUrl;
-
+    private String category;
     private boolean active = true;
-
     private Instant createdAt = Instant.now();
 }

@@ -1,16 +1,12 @@
 package com.example.shop.service;
 
 import com.example.shop.dto.Dtos.*;
-import com.example.shop.entity.Product;
-import com.example.shop.entity.Store;
+import com.example.shop.entity.*;
 import com.example.shop.exception.ApiException;
-import com.example.shop.repository.ProductRepository;
-import com.example.shop.repository.StoreRepository;
+import com.example.shop.repository.*;
 import com.example.shop.security.AuthUser;
 import com.example.shop.util.Money;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,6 +59,7 @@ public class ProductService {
         p.setPricePaise(Money.toPaise(req.price()));
         p.setStock(req.stock() == null ? 0 : req.stock());
         p.setImageUrl(req.imageUrl());
+        p.setCategory(req.category());
         return Mapper.product(products.save(p));
     }
 
@@ -78,7 +75,6 @@ public class ProductService {
         return Mapper.product(p);
     }
 
-    /** Soft delete: purane orders ka record bana rehta hai. */
     @Transactional
     public void delete(Long id, AuthUser user) {
         ownedProduct(id, user).setActive(false);

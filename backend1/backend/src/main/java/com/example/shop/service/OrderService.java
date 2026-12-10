@@ -38,13 +38,13 @@ public class OrderService {
     @Transactional
     public List<OrderResponse> checkout(Long userId, String address) {
         List<CartItem> items = cart.findWithProductByUserId(userId);
-        if (items.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "It is no longer available.");
+        if (items.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
 
         Map<Long, List<CartItem>> byStore = new LinkedHashMap<>();
         for (CartItem ci : items) {
             Product p = ci.getProduct();
             if (!p.isActive()) {
-                throw new ApiException(HttpStatus.CONFLICT, "\"" + p.getTitle() + "\" It is no longer available");
+                throw new ApiException(HttpStatus.CONFLICT, "\"" + p.getTitle() + "\" is no longer available");
             }
             byStore.computeIfAbsent(p.getStore().getId(), k -> new ArrayList<>()).add(ci);
         }
@@ -61,7 +61,7 @@ public class OrderService {
                 Product p = ci.getProduct();
                 // Atomic stock kam karna: stock kam hua to 0 rows update hongi
                 if (products.decrementStock(p.getId(), ci.getQuantity()) == 0) {
-                    throw new ApiException(HttpStatus.CONFLICT, "\"" + p.getTitle() + "\"out of stock");
+                    throw new ApiException(HttpStatus.CONFLICT, "\"" + p.getTitle() + "\" is out of stock");
                 }
                 OrderItem oi = new OrderItem();
                 oi.setOrder(o);
@@ -100,7 +100,8 @@ public class OrderService {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "status in mein se ho: PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED");
         }
-        Order o = orders.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order nahi mila"));
+        Order o = orders.findWithLockById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order nahi mila"));
         Access.requireOwner(o.getStore(), user);
         if (o.getStatus() == OrderStatus.DELIVERED || o.getStatus() == OrderStatus.CANCELLED) {
             throw new ApiException(HttpStatus.CONFLICT, o.getStatus() + " order change nahi ho sakta");
@@ -109,22 +110,6 @@ public class OrderService {
             for (OrderItem i : o.getItems()) products.incrementStock(i.getProduct().getId(), i.getQuantity());
         }
         o.setStatus(next);
-        return Mapper.order(o);
-    }
-
-    /** MOCK payment. Asli project mein yahan Razorpay/Stripe signature verify karo. */
-    @Transactional
-    public OrderResponse pay(Long id, Long userId) {
-        Order o = orders.findById(id).filter(x -> x.getUser().getId().equals(userId))
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order nahi mila"));
-        if (o.getStatus() == OrderStatus.CANCELLED) {
-            throw new ApiException(HttpStatus.CONFLICT, "Payment cannot be made for a cancelled order");
-        }
-        if (o.getPaymentStatus() == PaymentStatus.PAID) {
-            throw new ApiException(HttpStatus.CONFLICT, "Payment has already been made");
-        }
-        o.setPaymentStatus(PaymentStatus.PAID);
-        o.setStatus(OrderStatus.CONFIRMED);
         return Mapper.order(o);
     }
 }

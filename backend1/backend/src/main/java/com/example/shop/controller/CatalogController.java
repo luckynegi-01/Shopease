@@ -1,21 +1,13 @@
 package com.example.shop.controller;
 
-import com.example.shop.dto.Dtos.CatalogProduct;
-import com.example.shop.dto.Dtos.StoreResponse;
-import com.example.shop.repository.ProductRepository;
-import com.example.shop.repository.StoreRepository;
+import com.example.shop.dto.Dtos.*;
+import com.example.shop.repository.*;
 import com.example.shop.util.Money;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
-/** Public catalog: customers ko saare stores ke saare products ek saath dikhane ke liye. */
 @RestController
 @RequestMapping("/api")
 public class CatalogController {
@@ -37,7 +29,7 @@ public class CatalogController {
                 .getContent().stream()
                 .map(p -> new CatalogProduct(p.getId(), p.getTitle(), p.getDescription(),
                         Money.toRupees(p.getPricePaise()), p.getStock(), p.getImageUrl(),
-                        p.getStore().getName(), p.getStore().getSlug()))
+                        p.getStore().getName(), p.getStore().getSlug(), p.getCategory()))
                 .toList();
     }
 

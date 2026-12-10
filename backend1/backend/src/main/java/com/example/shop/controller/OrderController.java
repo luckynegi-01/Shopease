@@ -46,10 +46,4 @@ public class OrderController {
                                       @Valid @RequestBody StatusRequest req) {
         return orders.updateStatus(id, user, req.status());
     }
-
-    /** MOCK payment, asli payment gateway yahan jodo. */
-    @PostMapping("/{id}/pay")
-    public OrderResponse pay(@PathVariable Long id, @AuthenticationPrincipal AuthUser user) {
-        return orders.pay(id, user.id());
-    }
 }

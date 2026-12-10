@@ -37,7 +37,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login",
-                        "/api/auth/forgot-password", "/api/auth/verify-reset-code", "/api/auth/reset-password").permitAll()
+                        "/api/auth/forgot-password", "/api/auth/verify-reset-code", "/api/auth/reset-password", "/api/payments/webhook").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // /mine ko public GET rule se pehle rakhna zaruri hai (order matter karta hai)
                 .requestMatchers(HttpMethod.GET, "/api/stores/mine").authenticated()
