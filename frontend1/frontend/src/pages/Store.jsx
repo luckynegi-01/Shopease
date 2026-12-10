@@ -12,7 +12,7 @@ function useAdd() {
     try { await api('/api/cart', { method: 'POST', body: { productId: id, quantity: 1 } }); notify('Added to cart'); refreshCart() } catch (e) { notify(e.message, true) }
   }
 }
-async function loadAll(q) {
+export async function loadAll(q = '') {
   const qs = encodeURIComponent(q)
   try { return list(await api(`/api/products?q=${qs}&limit=300`)) }
   catch {
