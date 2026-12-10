@@ -11,7 +11,7 @@ const SOCIAL = [
 const COLS = [
   ['Shop', [['Browse stores', '/store'], ['Features', '/#features'], ['How it works', '/#how'], ['Create account', '/register']]],
   ['Sell', [['Open your store', '/register'], ['Seller login', '/login'], ['Seller FAQ', '/#faq'], ['Contact us', 'mailto:hello@shopease.example']]],
-  ['Support', [['Help Center', '/#faq'], ['Privacy Policy', '#'], ['Terms of Use', '#'], ['FAQ', '/#faq']]]]
+     ['Support', [['Contact Us', '/contact'], ['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Refund Policy', '/refund-policy'], ['Shipping Policy', '/shipping-policy']]]]
 const A = ({ to, children }) => /^(mailto:|#$)/.test(to) ? <a href={to} onClick={to === '#' ? e => e.preventDefault() : undefined}>{children}</a> : <Link to={to}>{children}</Link>
 export default function Footer() {
   const { notify } = useApp(), [email, setEmail] = useState('')
