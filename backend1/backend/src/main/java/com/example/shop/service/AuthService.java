@@ -1,27 +1,33 @@
 package com.example.shop.service;
 
-import com.example.shop.dto.Dtos.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.shop.dto.Dtos.AuthResponse;
+import com.example.shop.dto.Dtos.LoginRequest;
+import com.example.shop.dto.Dtos.RegisterRequest;
+import com.example.shop.dto.Dtos.UserDto;
 import com.example.shop.entity.Role;
 import com.example.shop.entity.User;
 import com.example.shop.exception.ApiException;
 import com.example.shop.repository.UserRepository;
 import com.example.shop.security.AuthUser;
 import com.example.shop.security.JwtService;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final SignupOtpService signupOtp;
 
-    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt, SignupOtpService signupOtp) {
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
+        this.signupOtp = signupOtp;
     }
 
     @Transactional
@@ -38,6 +44,7 @@ public class AuthService {
         if (users.existsByEmail(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "This email is already registered");
         }
+        signupOtp.consume(email, req.signupToken()); // email OTP se verify hona zaruri hai
         User u = new User();
         u.setName(req.name().trim());
         u.setEmail(email);

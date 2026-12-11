@@ -1,16 +1,22 @@
 package com.example.shop.dto;
 
-import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public final class Dtos {
     private Dtos() {}
 
     public record RegisterRequest(@NotBlank String name, @NotBlank @Email String email,
             @NotBlank @Size(min = 8, message = "The password must be at least 8 characters long.") String password,
-            String role) {}
+            String role, String signupToken) {}
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
     public record UserDto(Long id, String name, String email, String role) {}
     public record AuthResponse(UserDto user, String token) {}

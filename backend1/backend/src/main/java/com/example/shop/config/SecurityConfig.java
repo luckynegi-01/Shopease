@@ -1,7 +1,7 @@
 package com.example.shop.config;
 
-import com.example.shop.security.JwtAuthFilter;
-import com.example.shop.security.JwtService;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,7 +18,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
+import com.example.shop.security.JwtAuthFilter;
+import com.example.shop.security.JwtService;
 
 @Configuration
 @EnableMethodSecurity
@@ -36,8 +37,8 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login",
-                        "/api/auth/forgot-password", "/api/auth/verify-reset-code", "/api/auth/reset-password", "/api/payments/webhook").permitAll()
+                .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login", "/api/auth/signup/send-otp", "/api/auth/signup/verify-otp",       
+                                 "/api/auth/forgot-password", "/api/auth/verify-reset-code", "/api/auth/reset-password", "/api/payments/webhook").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // /mine ko public GET rule se pehle rakhna zaruri hai (order matter karta hai)
                 .requestMatchers(HttpMethod.GET, "/api/stores/mine").authenticated()
