@@ -1,15 +1,24 @@
 package com.example.shop.service;
 
-import com.example.shop.dto.Dtos.*;
-import com.example.shop.entity.*;
-import com.example.shop.exception.ApiException;
-import com.example.shop.repository.*;
-import com.example.shop.security.AuthUser;
-import com.example.shop.util.Money;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.example.shop.dto.Dtos.*;
+import com.example.shop.dto.Dtos.ProductPage;
+import com.example.shop.dto.Dtos.ProductRequest;
+import com.example.shop.dto.Dtos.ProductResponse;
+import com.example.shop.dto.Dtos.ProductUpdateRequest;
+import com.example.shop.entity.Product;
+import com.example.shop.entity.Store;
+import com.example.shop.exception.ApiException;
+import com.example.shop.repository.ProductRepository;
+import com.example.shop.repository.StoreRepository;
+import com.example.shop.security.AuthUser;
+import com.example.shop.util.Money;
 
 @Service
 public class ProductService {
@@ -60,6 +69,13 @@ public class ProductService {
         p.setStock(req.stock() == null ? 0 : req.stock());
         p.setImageUrl(req.imageUrl());
         p.setCategory(req.category());
+        if (req.brand() != null) p.setBrand(req.brand());
+        if (req.images() != null) p.setImages(req.images());
+        if (req.features() != null) p.setFeatures(req.features());
+        if (req.specs() != null) p.setSpecs(req.specs());
+        if (req.delivery() != null) p.setDelivery(req.delivery());
+        if (req.returnPolicy() != null) p.setReturnPolicy(req.returnPolicy());
+        if (req.mrp() != null) p.setMrpPaise(req.mrp().signum() > 0 ? Money.toPaise(req.mrp()) : null);
         return Mapper.product(products.save(p));
     }
 
@@ -71,6 +87,14 @@ public class ProductService {
         if (req.price() != null) p.setPricePaise(Money.toPaise(req.price()));
         if (req.stock() != null) p.setStock(req.stock());
         if (req.imageUrl() != null) p.setImageUrl(req.imageUrl());
+        if (req.category() != null) p.setCategory(req.category());
+        if (req.brand() != null) p.setBrand(req.brand());
+        if (req.images() != null) p.setImages(req.images());
+        if (req.features() != null) p.setFeatures(req.features());
+        if (req.specs() != null) p.setSpecs(req.specs());
+        if (req.delivery() != null) p.setDelivery(req.delivery());
+        if (req.returnPolicy() != null) p.setReturnPolicy(req.returnPolicy());
+        if (req.mrp() != null) p.setMrpPaise(req.mrp().signum() > 0 ? Money.toPaise(req.mrp()) : null);
         if (req.active() != null) p.setActive(req.active());
         return Mapper.product(p);
     }

@@ -13,7 +13,7 @@ export async function api(p, { method = 'GET', body } = {}) {
 }
 export const list = r => Array.isArray(r) ? r : (r && (r.content || r.items || r.products || r.orders || r.stores)) || []
 export const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
-export const cartItems = r => list(r?.items ? r.items : r).map(i => ({ id: i.productId ?? i.product?.id ?? i.id, title: i.title ?? i.productTitle ?? i.product?.title, price: i.price ?? i.unitPrice ?? i.product?.price, qty: i.quantity ?? i.qty }))
+export const cartItems = r => list(r?.items ? r.items : r).map(i => ({ id: i.productId ?? i.product?.id ?? i.id, title: i.title ?? i.productTitle ?? i.product?.title, price: i.price ?? i.unitPrice ?? i.product?.price, qty: i.quantity ?? i.qty, img: i.imageUrl }))
 export function useLoad(fn, deps = []) {
   const [data, setD] = useState(null), [loading, setL] = useState(true), [error, setE] = useState('')
   const run = useCallback(() => { setL(true); fn().then(x => { setD(x); setE('') }).catch(x => setE(x.message)).finally(() => setL(false)) }, deps)

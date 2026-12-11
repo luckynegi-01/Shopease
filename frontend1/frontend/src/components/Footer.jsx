@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { base } from '../api'
-import { useApp } from '../AppContext'
 import './Footer.css'
 const SOCIAL = [
   ['LinkedIn', <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></>],
@@ -14,22 +12,13 @@ const COLS = [
      ['Support', [['Contact Us', '/contact'], ['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Refund Policy', '/refund-policy'], ['Shipping Policy', '/shipping-policy']]]]
 const A = ({ to, children }) => /^(mailto:|#$)/.test(to) ? <a href={to} onClick={to === '#' ? e => e.preventDefault() : undefined}>{children}</a> : <Link to={to}>{children}</Link>
 export default function Footer() {
-  const { notify } = useApp(), [email, setEmail] = useState('')
   return <footer className="ft"><div className="wrap">
-    <div className="ftg">
-      <div>
-        <div className="fl"><span className="brand-mark footer-brand-mark"><img src="/shopease-logo.png" alt="" /></span>ShopEase</div>
-        <div className="ftag">OPEN A STORE · SHOP FROM MANY</div>
-        <p>India’s multi-store marketplace where sellers open shops in minutes and customers fill one cart from many stores.</p>
-        <div className="soc">{SOCIAL.map(([n, svg]) => <a key={n} href="#" aria-label={n} onClick={e => e.preventDefault()}><svg viewBox="0 0 24 24">{svg}</svg></a>)}</div>
-      </div>
+    <div className="fe">
       {COLS.map(([h, links]) => <div key={h}><h4>{h}</h4><ul>{links.map(([t, to]) => <li key={t}><A to={to}>{t}</A></li>)}</ul></div>)}
-      <form className="nlc" onSubmit={e => { e.preventDefault(); notify('Thanks! You are subscribed.'); setEmail('') }}>
-        <h4>Store Alerts</h4><small>New stores and offers in your inbox</small>
-        <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" aria-label="Email for alerts" />
-        <button>SUBSCRIBE</button>
-      </form>
+      <div className="fl"><span className="brand-mark footer-brand-mark"><img src="/shopease-logo.png" alt="" /></span>ShopEase</div>
     </div>
+    <hr />
+    <div className="soc">{SOCIAL.map(([n, svg]) => <a key={n} href="#" aria-label={n} onClick={e => e.preventDefault()}><svg viewBox="0 0 24 24">{svg}</svg></a>)}</div>
     <div className="ftb"><span>© {new Date().getFullYear()} ShopEase. All rights reserved.</span>
       <button className="apib" onClick={() => { const v = prompt('Backend URL', base()); if (v) { localStorage.setItem('api', v.replace(/\/$/, '')); location.reload() } }}>API: {base()}</button>
       <span>Made in India 🇮🇳</span></div>

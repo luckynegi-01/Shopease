@@ -29,20 +29,23 @@ public final class Dtos {
     public record StoreResponse(Long id, String name, String slug) {}
     public record ProductRequest(@NotBlank String title, String description,
             @NotNull @DecimalMin("0") BigDecimal price, @Min(0) Integer stock,
-            String imageUrl, String category) {}
+            String imageUrl, String category,
+            String brand, BigDecimal mrp, String images, String features, String specs, String delivery, String returnPolicy) {}
     public record ProductUpdateRequest(String title, String description,
-            @DecimalMin("0") BigDecimal price, @Min(0) Integer stock, String imageUrl, Boolean active) {}
+            @DecimalMin("0") BigDecimal price, @Min(0) Integer stock, String imageUrl, Boolean active,
+            String category, String brand, BigDecimal mrp, String images, String features, String specs, String delivery, String returnPolicy) {}
     public record ProductResponse(Long id, Long storeId, String title, String description,
-            long pricePaise, BigDecimal price, int stock, String imageUrl, boolean active) {}
+            long pricePaise, BigDecimal price, int stock, String imageUrl, boolean active,
+            String category, String storeSlug, String brand, BigDecimal mrp, String images, String features, String specs, String delivery, String returnPolicy) {}
     public record ProductPage(List<ProductResponse> products, int page, int limit, long total) {}
     public record CartRequest(@NotNull Long productId, @Min(0) Integer quantity) {}
     public record CartItemResponse(Long productId, String title, String storeSlug, long pricePaise,
-            BigDecimal price, int quantity, BigDecimal lineTotal, int stock) {}
+            BigDecimal price, int quantity, BigDecimal lineTotal, int stock, String imageUrl) {}
     public record CartResponse(List<CartItemResponse> items, BigDecimal total) {}
     public record CheckoutRequest(
             @NotBlank @Size(min = 10, message = "Please provide the complete shipping address.") String shippingAddress) {}
     public record StatusRequest(@NotBlank String status) {}
-    public record OrderItemResponse(Long productId, String title, long pricePaise, BigDecimal price, int quantity) {}
+    public record OrderItemResponse(Long productId, String title, long pricePaise, BigDecimal price, int quantity, String imageUrl) {}
     public record OrderResponse(Long id, String storeSlug, long totalPaise, BigDecimal total, String status,
             String paymentStatus, String shippingAddress, Instant createdAt, List<OrderItemResponse> items,
             BigDecimal commission) {}

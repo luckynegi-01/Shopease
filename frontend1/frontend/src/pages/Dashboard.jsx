@@ -1,3 +1,4 @@
+import './Product.css'
 import { Routes, Route, NavLink, useNavigate, Link } from 'react-router-dom'
 import { api, list, inr, cartItems, useLoad } from '../api'
 import { useApp } from '../AppContext'
@@ -12,7 +13,7 @@ function Overview() {
   return <><h2 className="h">Hi {user.name || 'there'} 👋</h2>
     <div className="grid">{k.map(([l, v]) => <div className="card kpi" key={l}><span>{l}</span><b>{v}</b></div>)}</div>
     <div className="bar" style={{ margin: '28px 0 12px' }}><h3 style={{ margin: 0 }}>Your cart</h3><Link className="btn s" to="/dashboard/cart">Open cart</Link></div>
-    {items.length ? <div className="card tw"><table><tbody>{items.map(i => <tr key={i.id}><td>{i.title}</td><td>{inr(i.price)} × {i.qty}</td><td>{inr(i.price * i.qty)}</td></tr>)}<tr><td colSpan="2"><b>Total</b></td><td><b>{inr(cartTotal)}</b></td></tr></tbody></table></div>
+    {items.length ? <div className="card tw"><table><tbody>{items.map(i => <tr key={i.id}><td>{i.img && <img className="thumb" src={i.img} alt="" />}{i.title}</td><td>{inr(i.price)} × {i.qty}</td><td>{inr(i.price * i.qty)}</td></tr>)}<tr><td colSpan="2"><b>Total</b></td><td><b>{inr(cartTotal)}</b></td></tr></tbody></table></div>
       : <div className="empty card">Cart is empty. <Link to="/home#products"><b>Browse products</b></Link></div>}
     <div className="bar" style={{ margin: '28px 0 12px' }}><h3 style={{ margin: 0 }}>Recent orders</h3><Link className="btn s o" to="/dashboard/orders">All orders</Link></div>
     {orders.slice(0, 3).map(x => <OrderCard key={x.id} o={x} done={o.reload} />)}{!orders.length && <div className="empty card">No orders yet.</div>}</>
@@ -24,7 +25,7 @@ function Cart() {
   if (loading) return <div className="empty">Loading…</div>
   if (!it.length) return <><h2 className="h">Your cart</h2><div className="empty card">Your cart is empty. <Link to="/home#products"><b>Browse products</b></Link></div></>
   return <><h2 className="h">Your cart</h2>
-    <div className="tw card"><table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th /></tr></thead><tbody>{it.map(i => <tr key={i.id}><td>{i.title}</td><td>{inr(i.price)}</td>
+    <div className="tw card"><table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th /></tr></thead><tbody>{it.map(i => <tr key={i.id}><td>{i.img && <img className="thumb" src={i.img} alt="" />}{i.title}</td><td>{inr(i.price)}</td>
       <td><input type="number" min="1" defaultValue={i.qty} style={{ width: 70 }} onBlur={e => +e.target.value !== i.qty && run(() => api('/api/cart', { method: 'POST', body: { productId: i.id, quantity: Math.max(0, +e.target.value) } }))} /></td>
       <td>{inr(i.price * i.qty)}</td><td><button className="btn s d" onClick={() => run(() => api('/api/cart/' + i.id, { method: 'DELETE' }))}>Remove</button></td></tr>)}</tbody></table></div>
     <form className="card" style={{ marginTop: 16 }} onSubmit={async e => { e.preventDefault(); try { await api('/api/orders/checkout', { method: 'POST', body: { shippingAddress: new FormData(e.target).get('shippingAddress') } }); notify('Order placed!'); refreshCart(); nav('/dashboard/orders') } catch (x) { notify(x.message, true) } }}>

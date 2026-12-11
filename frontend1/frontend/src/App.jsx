@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard'
 import CustomerHome from './pages/CustomerHome'
 import Seller from './pages/Seller'
 import AdminPanel from './pages/AdminPanel'
+import Product from './pages/Product'
 import Policy from './pages/Policy'
 const Guard = ({ role, children }) => { const { user, role: r, home } = useApp(); return !user ? <Navigate to="/login" replace /> : r !== role ? <Navigate to={home} replace /> : children }
 const Public = ({ children }) => { const { user, home } = useApp(); return user ? <Navigate to={home} replace /> : children }
@@ -25,6 +26,7 @@ export default function App() {
     <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
     <Route path="/verify-code" element={<Public><VerifyCode /></Public>} />
     <Route path="/reset-password" element={<Public><ResetPassword /></Public>} />
+    <Route path="/product/:id" element={<Product />} />
     <Route path="/store" element={<Store />} />
     <Route path="/store/:slug" element={<Store />} />
     <Route path="/home" element={<Guard role="customer"><CustomerHome /></Guard>} />
@@ -34,5 +36,5 @@ export default function App() {
         {['/terms', '/privacy', '/refund-policy', '/shipping-policy', '/contact'].map(p => <Route key={p} path={p} element={<Policy />} />)}
     <Route path="*" element={<Navigate to="/" />} />
   </Routes>
-  return user ? <Shell>{routes}</Shell> : <><Navbar /><main>{routes}</main><Footer /></>
+  return user ? <><Shell>{routes}</Shell><Footer /></> : <><Navbar /><main>{routes}</main><Footer /></>
 }

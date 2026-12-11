@@ -1,6 +1,16 @@
 package com.example.shop.service;
 
+import java.math.BigDecimal;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.shop.dto.Dtos.*;
+import com.example.shop.dto.Dtos.CartItemResponse;
+import com.example.shop.dto.Dtos.CartRequest;
+import com.example.shop.dto.Dtos.CartResponse;
 import com.example.shop.entity.CartItem;
 import com.example.shop.entity.Product;
 import com.example.shop.exception.ApiException;
@@ -8,12 +18,6 @@ import com.example.shop.repository.CartItemRepository;
 import com.example.shop.repository.ProductRepository;
 import com.example.shop.repository.UserRepository;
 import com.example.shop.util.Money;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 public class CartService {
@@ -35,7 +39,7 @@ public class CartService {
                     Product p = c.getProduct();
                     BigDecimal line = Money.toRupees(p.getPricePaise() * c.getQuantity());
                     return new CartItemResponse(p.getId(), p.getTitle(), p.getStore().getSlug(), p.getPricePaise(),
-                            Money.toRupees(p.getPricePaise()), c.getQuantity(), line, p.getStock());
+                            Money.toRupees(p.getPricePaise()), c.getQuantity(), line, p.getStock(), p.getImageUrl());
                 }).toList();
         BigDecimal total = items.stream().map(CartItemResponse::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new CartResponse(items, total);

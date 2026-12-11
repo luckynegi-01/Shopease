@@ -3,18 +3,15 @@ import { Routes, Route, NavLink, Link } from 'react-router-dom'
 import { api, list, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import OrderCard from '../components/OrderCard'
-import { categories } from '../categories'
+import ProductForm from '../components/ProductForm'
 
 const Picker = ({ stores, slug, set }) => <div style={{ maxWidth: 260, marginBottom: 14 }}><select value={slug} onChange={e => set(e.target.value)} aria-label="Store">{stores.map(s => <option key={s.slug} value={s.slug}>{s.name}</option>)}</select></div>
 
 function Actions({ p, run }) {
-  const edit = () => {
-    const price = prompt('Price (₹)', p.price); if (price === null) return
-    const stock = prompt('Stock', p.stock); if (stock === null) return
-    run(() => api('/api/products/' + p.id, { method: 'PATCH', body: { price: +price, stock: +stock } }), 'Product updated')
-  }
+  const [open, setOpen] = useState(false)
+  const save = async body => { const ok = await run(() => api('/api/products/' + p.id, { method: 'PATCH', body }), 'Product updated'); if (ok) setOpen(false); return ok }
   const hide = () => confirm('Hide this product from the store?') && run(() => api('/api/products/' + p.id, { method: 'DELETE' }), 'Product hidden')
-  return <><button className="btn s o" onClick={edit}>Edit</button>{' '}<button className="btn s d" onClick={hide}>Hide</button></>
+  return <><button className="btn s o" onClick={() => setOpen(!open)}>Edit</button>{' '}<button className="btn s d" onClick={hide}>Hide</button>{open && <ProductForm p={p} onSave={save} onCancel={() => setOpen(false)} />}</>
 }
 
 function Stores({ stores, reload }) {
@@ -33,21 +30,12 @@ function Stores({ stores, reload }) {
 
 function Products({ stores, slug, set }) {
   const { notify } = useApp(), { data, loading, reload } = useLoad(() => slug ? api(`/api/stores/${slug}/products?limit=100`) : Promise.resolve([]), [slug]), ps = list(data)
-  const run = async (fn, msg) => { try { await fn(); notify(msg); reload() } catch (e) { notify(e.message, true) } }
-  const add = e => {
-    e.preventDefault()
-    const f = e.target, d = Object.fromEntries(new FormData(f))
-    d.price = +d.price; d.stock = +d.stock
-    if (!d.imageUrl) delete d.imageUrl
-    run(async () => { await api(`/api/stores/${slug}/products`, { method: 'POST', body: d }); f.reset() }, 'Product added')
-  }
+  const run = async (fn, msg) => { try { await fn(); notify(msg); reload(); return true } catch (e) { notify(e.message, true); return false } }
+  const add = body => run(() => api(`/api/stores/${slug}/products`, { method: 'POST', body }), 'Product added')
   if (!stores.length) return <div className="empty card">Create a store first.</div>
   return <><h2 className="h">Products</h2><Picker stores={stores} slug={slug} set={set} />
-    <form className="card" style={{ marginBottom: 16 }} onSubmit={add}>
-      <div className="row"><div><label>Title</label><input name="title" required /></div><div><label>Price (₹)</label><input name="price" type="number" step="0.01" min="0" required /></div><div><label>Stock</label><input name="stock" type="number" min="0" required /></div></div>
-      <div className="row"><div><label>Category</label><select name="category"><option value="">Auto (title se)</option>{categories.map(c => <option key={c.name}>{c.name}</option>)}</select></div></div>
-      <div className="row"><div><label>Description</label><input name="description" /></div><div><label>Image URL</label><input name="imageUrl" type="url" /></div><button className="btn" style={{ flex: '0 0 auto' }}>Add product</button></div>
-      <p style={{ color: 'var(--mut)', fontSize: 14 }}>Har sale par 10% platform fee kategi.</p></form>
+    <ProductForm onSave={add} />
+    <p>Har sale par 10% platform fee kategi.</p>
     <div className="tw card"><table><thead><tr><th>Title</th><th>Price</th><th>Stock</th><th /></tr></thead><tbody>
       {loading ? <tr><td colSpan="4" className="empty">Loading…</td></tr> : ps.map(p => <tr key={p.id}><td>{p.title}</td><td>{inr(p.price)}</td><td>{p.stock}</td><td><Actions p={p} run={run} /></td></tr>)}
       {!loading && !ps.length && <tr><td colSpan="4" className="empty">No products yet.</td></tr>}</tbody></table></div></>
@@ -62,7 +50,7 @@ function Orders({ stores, slug, set }) {
 function Overview({ stores }) {
   const { notify } = useApp()
   const { data, loading, reload } = useLoad(() => Promise.all(stores.map(async s => ({ s, p: list(await api(`/api/stores/${s.slug}/products?limit=100`)), o: list(await api('/api/orders/store/' + s.slug)) }))), [stores.map(x => x.slug).join()])
-  const run = async (fn, msg) => { try { await fn(); notify(msg); reload() } catch (e) { notify(e.message, true) } }
+  const run = async (fn, msg) => { try { await fn(); notify(msg); reload(); return true } catch (e) { notify(e.message, true); return false } }
   if (!stores.length) return <><h2 className="h">Welcome, seller 👋</h2><div className="empty card">Create your first store under <b>Stores</b> to start selling.</div></>
   if (loading || !data) return <div className="empty">Loading…</div>
   const prods = data.flatMap(x => x.p.map(p => ({ ...p, sn: x.s.name }))), ords = data.flatMap(x => x.o)

@@ -24,3 +24,5 @@
 .apib{background:none;border:0;color:#4b5268;font-size:12px;cursor:pointer}.apib:hover{color:#ff8a00}
 @media(max-width:980px){.ftg{grid-template-columns:1fr 1fr}.ftg>:first-child,.ftg>:last-child{grid-column:1/-1}}
 @media(max-width:520px){.ftg{grid-template-columns:1fr}}
+
+.fe{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}.ft hr{border:0;border-top:1px solid #8884;margin:28px 0 18px}@media(max-width:700px){.fe{grid-template-columns:1fr 1fr}}
