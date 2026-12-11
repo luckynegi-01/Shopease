@@ -202,3 +202,7 @@ th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{c
 .pwe .eyebtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:var(--mut);cursor:pointer;border-radius:8px;padding:0}
 .pwe .eyebtn:hover{color:#ff8a00}
 .pwe .eyebtn:focus-visible{outline:2px solid #ff8a00}
+/* Product card: poori photo dikhao */
+.pg .im { position: relative; }
+.pg .im > a { position: absolute; inset: 0; display: grid; place-items: center; }
+.pg .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
