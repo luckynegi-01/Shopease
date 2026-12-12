@@ -53,6 +53,10 @@ public class UserService {
     @Transactional
     public UserDto update(@NonNull Long id, AuthUser me, UpdateUserRequest req) {
         User u = target(id, me);
+                if (!isAdmin(me) && (req.password() != null
+                || (req.email() != null && !req.email().trim().equalsIgnoreCase(u.getEmail())))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Password or email cannot be changed from here");
+        }
         if (req.name() != null && !req.name().isBlank()) u.setName(req.name().trim());
         if (req.email() != null && !req.email().isBlank()) {
             String email = req.email().trim().toLowerCase();
