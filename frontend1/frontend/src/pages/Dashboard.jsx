@@ -36,7 +36,7 @@ function Orders({ title, only, empty }) {
   return <><h2 className="h">{title}</h2>{loading ? <div className="empty">Loading…</div> : o.length ? o.map(x => <OrderCard key={x.id} o={x} done={reload} />) : <div className="empty card">{empty}</div>}</>
 }
 export default function Dashboard() {
-  return <div className="wrap dash"><aside className="side"><NavLink to="/dashboard" end>Overview</NavLink><NavLink to="/dashboard/cart">Cart</NavLink><NavLink to="/dashboard/orders">Orders</NavLink><NavLink to="/dashboard/purchases">Purchases</NavLink><NavLink to="/home#products">Shop more</NavLink></aside>
+  return <div className="wrap dash"><aside className="side"><NavLink to="/dashboard" end>Overview</NavLink><NavLink to="/dashboard/cart">Cart</NavLink><NavLink to="/dashboard/orders">Orders</NavLink><NavLink to="/dashboard/purchases">Purchases</NavLink><NavLink to="/home#products">Shop more</NavLink><NavLink to="/account">Password</NavLink></aside>
     <div><Routes><Route index element={<Overview />} /><Route path="cart" element={<Cart />} />
       <Route path="orders" element={<Orders title="All my orders" only={x => x} empty="No orders yet." />} />
       <Route path="purchases" element={<Orders title="My purchases" only={bought} empty="Nothing purchased yet. Orders appear here once they are paid." />} /></Routes></div></div>
