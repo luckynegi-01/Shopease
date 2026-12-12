@@ -1,6 +1,8 @@
 package com.example.shop.service;
 
 import java.net.URI;
+import java.io.IOException;
+import java.util.Objects;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -12,6 +14,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
@@ -27,21 +31,22 @@ public class MailService {
     private final String apiKey;
     private final String from;
     private final boolean logCode;
-    private final String brand;
-    private final String logoUrl;
+    private final @NonNull String brand;
+    private final @NonNull String logoUrl;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper mapper = new ObjectMapper();
 
     public MailService(@Value("${app.brevo.api-key:}") String apiKey,
                        @Value("${app.mail.from:}") String from,
                        @Value("${app.reset.log-code:false}") boolean logCode,
-                       @Value("${app.brand.name:ShopEase}") String brand,
-                       @Value("${app.brand.logo-url:}") String logoUrl) {
+                       @Value("${app.brand.name:ShopEase}") @Nullable String brand,
+                       @Value("${app.brand.logo-url:}") @Nullable String logoUrl) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.from = from == null ? "" : from.trim();
         this.logCode = logCode;
-        this.brand = brand == null || brand.isBlank() ? "ShopEase" : brand.trim();
-        this.logoUrl = logoUrl == null ? "" : logoUrl.trim();
+        String resolvedBrand = Objects.requireNonNullElse(brand, "ShopEase");
+        this.brand = Objects.requireNonNull(resolvedBrand.isBlank() ? "ShopEase" : resolvedBrand.trim());
+        this.logoUrl = Objects.requireNonNull(Objects.requireNonNullElse(logoUrl, "").trim());
         if (this.apiKey.isEmpty() || this.from.isEmpty()) {
             log.warn("MAIL: BREVO_API_KEY or MAIL_FROM is empty. Emails will NOT be sent.");
         } else {
@@ -65,7 +70,8 @@ public class MailService {
                 "If you did not try to sign up, you can safely ignore this email.");
     }
 
-    private void sendCode(String to, String name, String code, long minutes, String what, String intro, String ignoreNote) {
+    private void sendCode(String to, String name, String code, long minutes, @NonNull String what,
+                          @NonNull String intro, @NonNull String ignoreNote) {
         if (logCode) {
             log.warn("DEV ONLY (app.reset.log-code=true): {} for {} is {}", what, to, code);
         }
@@ -74,7 +80,8 @@ public class MailService {
             return;
         }
         try {
-            String rawName = (name == null || name.isBlank()) ? "there" : name;
+            String rawName = Objects.requireNonNullElse(name, "there");
+            if (rawName.isBlank()) rawName = "there";
             String text = "Hi " + rawName + ",\n\nYour " + brand + " " + what + " is " + code
                     + ".\nIt expires in " + minutes + " minutes.\n\n" + ignoreNote + "\n\n- Team " + brand;
             String htmlBody = html(HtmlUtils.htmlEscape(brand), HtmlUtils.htmlEscape(rawName), code, minutes, logoUrl,
@@ -101,13 +108,17 @@ public class MailService {
             } else {
                 log.error("BREVO FAILED (HTTP {}): {}", res.statusCode(), res.body());
             }
-        } catch (Exception e) {
+        } catch (IOException | IllegalArgumentException e) {
+            log.error("MAIL FAILED for {}", to, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             log.error("MAIL FAILED for {}", to, e);
         }
     }
 
-    private static String html(String brand, String name, String code, long minutes, String logoUrl, String intro, String ignoreNote) {
-        String logoCell = logoUrl == null || logoUrl.isBlank()
+    private static String html(@NonNull String brand, @NonNull String name, String code, long minutes,
+                               @NonNull String logoUrl, @NonNull String intro, @NonNull String ignoreNote) {
+        String logoCell = logoUrl.isBlank()
                 ? ""
                 : "<td style=\"padding-right:12px\"><img src=\"" + HtmlUtils.htmlEscape(logoUrl)
                   + "\" width=\"46\" height=\"46\" alt=\"\" style=\"display:block;border-radius:10px\"></td>";

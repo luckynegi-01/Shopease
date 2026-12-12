@@ -4,10 +4,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.shop.dto.Dtos.*;
 import com.example.shop.dto.Dtos.ProductPage;
 import com.example.shop.dto.Dtos.ProductRequest;
 import com.example.shop.dto.Dtos.ProductResponse;
@@ -34,7 +34,7 @@ public class ProductService {
         return stores.findBySlug(slug).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Store not found"));
     }
 
-    private Product ownedProduct(Long id, AuthUser user) {
+    private Product ownedProduct(@NonNull Long id, AuthUser user) {
         Product p = products.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
         Access.requireOwner(p.getStore(), user);
@@ -66,7 +66,12 @@ public class ProductService {
         p.setTitle(req.title().trim());
         p.setDescription(req.description() == null ? "" : req.description());
         p.setPricePaise(Money.toPaise(req.price()));
-        p.setStock(req.stock() == null ? 0 : req.stock());
+        Integer stock = req.stock();
+        if (stock == null) {
+            p.setStock(0);
+        } else {
+            p.setStock(stock);
+        }
         p.setImageUrl(req.imageUrl());
         p.setCategory(req.category());
         if (req.brand() != null) p.setBrand(req.brand());
@@ -80,7 +85,7 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductResponse update(Long id, AuthUser user, ProductUpdateRequest req) {
+    public ProductResponse update(@NonNull Long id, AuthUser user, ProductUpdateRequest req) {
         Product p = ownedProduct(id, user);
         if (req.title() != null && !req.title().isBlank()) p.setTitle(req.title().trim());
         if (req.description() != null) p.setDescription(req.description());
@@ -100,7 +105,7 @@ public class ProductService {
     }
 
     @Transactional
-    public void delete(Long id, AuthUser user) {
+    public void delete(@NonNull Long id, AuthUser user) {
         ownedProduct(id, user).setActive(false);
     }
 }

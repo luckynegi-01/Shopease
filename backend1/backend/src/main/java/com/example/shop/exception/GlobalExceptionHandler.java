@@ -14,13 +14,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
+@SuppressWarnings("unused")
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     public record ErrorBody(int status, String error, java.time.Instant timestamp) {}
 
     private ResponseEntity<ErrorBody> body(HttpStatus s, String msg) {
-        return ResponseEntity.status(s).body(new ErrorBody(s.value(), msg, java.time.Instant.now()));
+        return ResponseEntity.status(s.value()).body(new ErrorBody(s.value(), msg, java.time.Instant.now()));
     }
 
     @ExceptionHandler(ApiException.class)

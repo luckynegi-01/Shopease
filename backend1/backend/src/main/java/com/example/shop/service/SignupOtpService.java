@@ -6,12 +6,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayDeque;
 import java.util.Base64;
-import java.util.Deque;
 import java.util.HexFormat;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -29,12 +25,12 @@ import com.example.shop.repository.UserRepository;
  * 1) request(name, email)   -> 6 digit OTP email par jata hai
  * 2) verify(email, code)    -> OTP sahi ho to single-use signupToken milta hai
  * 3) consume(email, token)  -> register ke time token check hota hai (AuthService se)
+ * Send-limits ab RateLimiter (database) se lagti hain, controller me.
  */
 @Service
 public class SignupOtpService {
     private static final SecureRandom RNG = new SecureRandom();
     private static final int MAX_ATTEMPTS = 5;
-    private static final Duration WINDOW = Duration.ofHours(1);
     private static final Duration TOKEN_TTL = Duration.ofMinutes(20);
 
     private final UserRepository users;
@@ -42,21 +38,14 @@ public class SignupOtpService {
     private final PasswordEncoder encoder;
     private final MailService mail;
     private final Duration codeTtl;
-    private final Duration resendGap;
-    private final int maxPerWindow;
-    private final Map<String, Deque<Instant>> requests = new ConcurrentHashMap<>();
 
     public SignupOtpService(UserRepository users, SignupVerificationRepository repo, PasswordEncoder encoder,
-                            MailService mail, @Value("${app.reset.code-ttl-minutes:10}") long ttlMinutes,
-                            @Value("${app.reset.resend-seconds:60}") long resendSeconds,
-                            @Value("${app.reset.max-per-hour:5}") int maxPerHour) {
+                            MailService mail, @Value("${app.reset.code-ttl-minutes:10}") long ttlMinutes) {
         this.users = users;
         this.repo = repo;
         this.encoder = encoder;
         this.mail = mail;
         this.codeTtl = Duration.ofMinutes(Math.max(1, ttlMinutes));
-        this.resendGap = Duration.ofSeconds(Math.max(0, resendSeconds));
-        this.maxPerWindow = Math.max(1, maxPerHour);
     }
 
     @Transactional
@@ -65,7 +54,6 @@ public class SignupOtpService {
         if (users.existsByEmail(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "This email is already registered. Please log in.");
         }
-        throttle(email);
         String code = String.format("%06d", RNG.nextInt(1_000_000));
         Instant now = Instant.now();
         repo.deleteByExpiresAtBefore(now.minus(Duration.ofHours(1)));
@@ -114,28 +102,6 @@ public class SignupOtpService {
                 && v.getExpiresAt().isAfter(Instant.now());
         if (!ok) throw notVerified();
         repo.delete(v);
-    }
-
-    private void throttle(String email) {
-        Instant now = Instant.now();
-        if (requests.size() > 5000) {
-            requests.entrySet().removeIf(e -> {
-                synchronized (e.getValue()) {
-                    return e.getValue().isEmpty() || e.getValue().peekLast().isBefore(now.minus(WINDOW));
-                }
-            });
-        }
-        Deque<Instant> q = requests.computeIfAbsent(email, k -> new ArrayDeque<>());
-        synchronized (q) {
-            while (!q.isEmpty() && q.peekFirst().isBefore(now.minus(WINDOW))) q.pollFirst();
-            if (!q.isEmpty() && q.peekLast().isAfter(now.minus(resendGap))) {
-                throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Please wait a minute before requesting another code.");
-            }
-            if (q.size() >= maxPerWindow) {
-                throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again in an hour.");
-            }
-            q.addLast(now);
-        }
     }
 
     private static ApiException invalid() {

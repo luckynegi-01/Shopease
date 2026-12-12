@@ -4,6 +4,10 @@ import { api, inr, list } from '../api'
 import { useApp } from '../AppContext'
 import { payOrder } from '../razorpay'
 
+// Backend jaise rules lagata hai: unpaid -> sirf CANCEL; paid -> PENDING > CONFIRMED > SHIPPED > DELIVERED (SHIPPED ke baad cancel nahi)
+const PAID_NEXT = { PENDING: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['SHIPPED', 'CANCELLED'], SHIPPED: ['DELIVERED'] }
+const nextStatuses = o => o.paymentStatus === 'PAID' ? (PAID_NEXT[o.status] || []) : (['PENDING', 'CONFIRMED', 'SHIPPED'].includes(o.status) ? ['CANCELLED'] : [])
+
 export default function OrderCard({ o, admin, done }) {
   const { notify, user } = useApp()
   const [busy, setBusy] = useState(false)
@@ -17,12 +21,18 @@ export default function OrderCard({ o, admin, done }) {
   }
   const items = list(o.items || [])
   const unpaid = o.paymentStatus === 'UNPAID' && o.status !== 'CANCELLED'
+  const payLabel = o.status === 'CANCELLED' && o.paymentStatus === 'PAID' ? 'REFUNDED' : o.paymentStatus
+  const next = nextStatuses(o)
   return <div className="card" style={{ marginBottom: 14 }}>
     <div className="row" style={{ alignItems: 'center' }}>
       <b>Order #{o.id}</b><span><span className={'badge ' + o.status}>{o.status}</span></span><b>{inr(o.total)}</b>
-      {admin ? <select value={o.status} onChange={run(e => api(`/api/orders/${o.id}/status`, { method: 'PATCH', body: { status: e.target.value } }), 'Order updated')}>
-        {['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map(s => <option key={s}>{s}</option>)}</select>
-        : unpaid ? <button className="btn s y" disabled={busy} onClick={pay}>{busy ? 'Opening…' : 'Pay now'}</button> : <span>{o.paymentStatus}</span>}
+      {admin ? <span>
+        <select value={o.status} disabled={!next.length} title={o.paymentStatus === 'UNPAID' ? 'Unpaid order: sirf cancel ho sakta hai' : ''}
+          onChange={run(e => api(`/api/orders/${o.id}/status`, { method: 'PATCH', body: { status: e.target.value } }),
+            'Order updated')}>
+          {[o.status, ...next].map(s => <option key={s}>{s}</option>)}</select>
+        {' '}<small>{payLabel}</small></span>
+        : unpaid ? <button className="btn s y" disabled={busy} onClick={pay}>{busy ? 'Opening…' : 'Pay now'}</button> : <span>{payLabel}</span>}
     </div>
     <p style={{ margin: '8px 0 0', color: 'var(--mut)', fontSize: 14 }}>{items.map(i => <span key={i.productId} style={{ display: 'block', marginBottom: 6 }}>{i.imageUrl && <img className="thumb" src={i.imageUrl} alt="" />}{i.title} × {i.quantity}</span>)}{o.shippingAddress && <>Ship to: {o.shippingAddress}</>}</p>
   </div>

@@ -32,14 +32,13 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest req) {
-        Role role = Role.CUSTOMER;
-        if (req.role() != null && !req.role().isBlank()) {
-            role = switch (req.role().trim().toUpperCase()) {
+        Role role = req.role() == null || req.role().isBlank()
+                ? Role.CUSTOMER
+                : switch (req.role().trim().toUpperCase()) {
                 case "CUSTOMER" -> Role.CUSTOMER;
                 case "MERCHANT" -> Role.MERCHANT;
                 default -> throw new ApiException(HttpStatus.BAD_REQUEST, "Role can be either 'customer' or 'merchant'.");
             };
-        }
         String email = req.email().trim().toLowerCase();
         if (users.existsByEmail(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "This email is already registered");

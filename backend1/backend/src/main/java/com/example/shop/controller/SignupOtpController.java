@@ -7,8 +7,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.shop.service.RateLimiter;
 import com.example.shop.service.SignupOtpService;
+import com.example.shop.util.ClientIp;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -23,13 +26,16 @@ public class SignupOtpController {
                             @NotBlank @Pattern(regexp = "\\d{6}", message = "The code must be 6 digits.") String code) {}
 
     private final SignupOtpService service;
+    private final RateLimiter limiter;
 
-    public SignupOtpController(SignupOtpService service) {
+    public SignupOtpController(SignupOtpService service, RateLimiter limiter) {
         this.service = service;
+        this.limiter = limiter;
     }
 
     @PostMapping("/send-otp")
-    public Map<String, Object> send(@Valid @RequestBody SendOtp req) {
+    public Map<String, Object> send(@Valid @RequestBody SendOtp req, HttpServletRequest http) {
+        limiter.otpSend("signup", req.email(), ClientIp.of(http));
         service.request(req.name(), req.email());
         return Map.of("ok", true, "message", "A 6-digit code has been sent to your email.");
     }

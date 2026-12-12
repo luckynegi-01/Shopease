@@ -9,6 +9,7 @@ import com.example.shop.repository.UserRepository;
 import com.example.shop.security.AuthUser;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,8 +33,8 @@ public class UserService {
         return "ADMIN".equals(me.role());
     }
 
-    private User target(Long id, AuthUser me) {
-        if (!isAdmin(me) && !me.id().equals(id)) {
+    private User target(@NonNull Long id, AuthUser me) {
+        if (!isAdmin(me) && !Long.valueOf(me.id()).equals(id)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "You can only view/modify your own account");
         }
         return users.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -45,12 +46,12 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserDto get(Long id, AuthUser me) {
+    public UserDto get(@NonNull Long id, AuthUser me) {
         return Mapper.user(target(id, me));
     }
 
     @Transactional
-    public UserDto update(Long id, AuthUser me, UpdateUserRequest req) {
+    public UserDto update(@NonNull Long id, AuthUser me, UpdateUserRequest req) {
         User u = target(id, me);
         if (req.name() != null && !req.name().isBlank()) u.setName(req.name().trim());
         if (req.email() != null && !req.email().isBlank()) {
@@ -73,7 +74,7 @@ public class UserService {
     }
 
     @Transactional
-    public void delete(Long id, AuthUser me) {
+    public void delete(@NonNull Long id, AuthUser me) {
         User u = target(id, me);
         if (u.getRole() == Role.ADMIN) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "An admin account cannot be deleted");

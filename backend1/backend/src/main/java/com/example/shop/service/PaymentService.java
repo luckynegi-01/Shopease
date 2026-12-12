@@ -90,7 +90,50 @@ public class PaymentService {
         o.setPaymentStatus(PaymentStatus.PAID);
         o.setRazorpayPaymentId(paymentId);
         if (o.getStatus() == OrderStatus.PENDING) o.setStatus(OrderStatus.CONFIRMED);
-        if (o.getStatus() == OrderStatus.CANCELLED) log.warn("REFUND NEEDED: cancelled order {} was paid", o.getId());
+        if (o.getStatus() == OrderStatus.CANCELLED) {
+            // Cancel hone ke baad payment aayi (customer ka checkout window khula tha) -> turant refund
+            try {
+                refund(o);
+            } catch (ApiException e) {
+                log.error("REFUND NEEDED (auto refund failed): cancelled order {} was paid - refund manually in Razorpay dashboard", o.getId());
+            }
+        }
+    }
+
+    /**
+     * Razorpay par poora refund. Dobara call karne par (refundId already set) kuch nahi karta.
+     * Fail hone par ApiException throw karta hai, taaki caller ka transaction rollback ho.
+     */
+    public void refund(Order o) {
+        if (o.getPaymentStatus() != PaymentStatus.PAID || o.getRazorpayRefundId() != null) return;
+        if (keyId.isEmpty() || keySecret.isEmpty() || o.getRazorpayPaymentId() == null) {
+            log.error("Refund impossible for order {} (keys or payment id missing)", o.getId());
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Refund could not be started. Please try again.");
+        }
+        try {
+            String auth = Base64.getEncoder().encodeToString((keyId + ":" + keySecret).getBytes(StandardCharsets.UTF_8));
+            String json = mapper.writeValueAsString(Map.of(
+                    "amount", o.getTotalPaise(), "speed", "normal", "receipt", "refund_order_" + o.getId()));
+            HttpRequest req = HttpRequest.newBuilder(
+                            URI.create("https://api.razorpay.com/v1/payments/" + o.getRazorpayPaymentId() + "/refund"))
+                    .timeout(Duration.ofSeconds(20))
+                    .header("Authorization", "Basic " + auth)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+            HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() / 100 == 2) {
+                o.setRazorpayRefundId(mapper.readTree(res.body()).path("id").asText());
+                log.info("Refund created for order {}: {}", o.getId(), o.getRazorpayRefundId());
+                return;
+            }
+            log.error("Razorpay refund failed for order {} (HTTP {}): {}", o.getId(), res.statusCode(), res.body());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("Razorpay refund interrupted for order {}", o.getId(), e);
+        } catch (Exception e) {
+            log.error("Razorpay refund failed for order {}", o.getId(), e);
+        }
+        throw new ApiException(HttpStatus.BAD_GATEWAY, "Refund failed, so the order was not cancelled. Please try again.");
     }
 
     private String createRazorpayOrder(Order o) {

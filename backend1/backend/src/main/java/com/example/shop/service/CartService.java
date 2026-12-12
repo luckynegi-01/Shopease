@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.shop.dto.Dtos.*;
 import com.example.shop.dto.Dtos.CartItemResponse;
 import com.example.shop.dto.Dtos.CartRequest;
 import com.example.shop.dto.Dtos.CartResponse;
@@ -47,8 +47,14 @@ public class CartService {
 
     /** Quantity set karta hai. 0 bhejo to item hat jata hai. */
     @Transactional
-    public CartResponse set(Long userId, CartRequest req) {
-        int qty = req.quantity() == null ? 1 : req.quantity();
+    public CartResponse set(@NonNull Long userId, CartRequest req) {
+        Integer requestedQuantity = req.quantity();
+        int qty;
+        if (requestedQuantity == null) {
+            qty = 1;
+        } else {
+            qty = requestedQuantity;
+        }
         Product p = products.findByIdAndActiveTrue(req.productId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
         if (qty == 0) {

@@ -6,6 +6,7 @@ import com.example.shop.exception.ApiException;
 import com.example.shop.repository.*;
 import com.example.shop.security.AuthUser;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,22 +14,31 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class OrderService {
+    /** PAID order ke liye allowed status badlaav. Unpaid order sirf CANCELLED ho sakta hai. */
+    private static final Map<OrderStatus, Set<OrderStatus>> PAID_FLOW = Map.of(
+            OrderStatus.PENDING, Set.of(OrderStatus.CONFIRMED, OrderStatus.CANCELLED),
+            OrderStatus.CONFIRMED, Set.of(OrderStatus.SHIPPED, OrderStatus.CANCELLED),
+            OrderStatus.SHIPPED, Set.of(OrderStatus.DELIVERED));
+
     private final OrderRepository orders;
     private final CartItemRepository cart;
     private final ProductRepository products;
     private final StoreRepository stores;
     private final UserRepository users;
+    private final PaymentService payments;
 
     public OrderService(OrderRepository orders, CartItemRepository cart, ProductRepository products,
-                        StoreRepository stores, UserRepository users) {
+                        StoreRepository stores, UserRepository users, PaymentService payments) {
         this.orders = orders;
         this.cart = cart;
         this.products = products;
         this.stores = stores;
         this.users = users;
+        this.payments = payments;
     }
 
     /**
@@ -36,7 +46,7 @@ public class OrderService {
      * Poora method ek transaction hai: koi bhi item ka stock kam ho to sab rollback ho jata hai.
      */
     @Transactional
-    public List<OrderResponse> checkout(Long userId, String address) {
+    public List<OrderResponse> checkout(@NonNull Long userId, String address) {
         List<CartItem> items = cart.findWithProductByUserId(userId);
         if (items.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
 
@@ -91,6 +101,12 @@ public class OrderService {
         return orders.findByStoreIdOrderByIdDesc(s.getId()).stream().map(Mapper::order).toList();
     }
 
+    /**
+     * Rules:
+     *  - UNPAID order: sirf CANCEL ho sakta hai (confirm/ship/deliver tabhi jab customer pay kar de).
+     *  - PAID order: PENDING -> CONFIRMED -> SHIPPED -> DELIVERED. SHIPPED ke baad cancel nahi.
+     *  - PAID order cancel hone par Razorpay se automatic refund hota hai; refund fail ho to cancel bhi nahi hota.
+     */
     @Transactional
     public OrderResponse updateStatus(Long id, AuthUser user, String statusText) {
         OrderStatus next;
@@ -103,10 +119,25 @@ public class OrderService {
         Order o = orders.findWithLockById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order nahi mila"));
         Access.requireOwner(o.getStore(), user);
-        if (o.getStatus() == OrderStatus.DELIVERED || o.getStatus() == OrderStatus.CANCELLED) {
-            throw new ApiException(HttpStatus.CONFLICT, o.getStatus() + " order change nahi ho sakta");
+
+        OrderStatus current = o.getStatus();
+        if (current == next) return Mapper.order(o);
+        if (current == OrderStatus.DELIVERED || current == OrderStatus.CANCELLED) {
+            throw new ApiException(HttpStatus.CONFLICT, current + " order change nahi ho sakta");
         }
+
+        boolean paid = o.getPaymentStatus() == PaymentStatus.PAID;
+        if (!paid) {
+            if (next != OrderStatus.CANCELLED) {
+                throw new ApiException(HttpStatus.CONFLICT,
+                        "Order abhi paid nahi hai. Customer ke payment karne tak ise sirf cancel kiya ja sakta hai.");
+            }
+        } else if (!PAID_FLOW.getOrDefault(current, Set.of()).contains(next)) {
+            throw new ApiException(HttpStatus.CONFLICT, current + " order ko " + next + " nahi kiya ja sakta");
+        }
+
         if (next == OrderStatus.CANCELLED) {
+            if (paid) payments.refund(o); // fail hua to exception -> poora transaction rollback, order cancel nahi hoga
             for (OrderItem i : o.getItems()) products.incrementStock(i.getProduct().getId(), i.getQuantity());
         }
         o.setStatus(next);

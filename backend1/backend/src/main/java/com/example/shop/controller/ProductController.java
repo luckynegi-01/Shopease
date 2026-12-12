@@ -5,6 +5,7 @@ import com.example.shop.security.AuthUser;
 import com.example.shop.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -43,14 +44,14 @@ public class ProductController {
 
     @PatchMapping("/products/{id}")
     @PreAuthorize("hasAnyRole('MERCHANT','ADMIN')")
-    public ProductResponse update(@PathVariable Long id, @AuthenticationPrincipal AuthUser user,
+    public ProductResponse update(@PathVariable @NonNull Long id, @AuthenticationPrincipal AuthUser user,
                                   @Valid @RequestBody ProductUpdateRequest req) {
         return products.update(id, user, req);
     }
 
     @DeleteMapping("/products/{id}")
     @PreAuthorize("hasAnyRole('MERCHANT','ADMIN')")
-    public Map<String, Object> delete(@PathVariable Long id, @AuthenticationPrincipal AuthUser user) {
+    public Map<String, Object> delete(@PathVariable @NonNull Long id, @AuthenticationPrincipal AuthUser user) {
         products.delete(id, user);
         return Map.of("ok", true);
     }

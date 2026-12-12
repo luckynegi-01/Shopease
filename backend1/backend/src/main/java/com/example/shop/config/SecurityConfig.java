@@ -23,14 +23,17 @@ import com.example.shop.security.JwtService;
 
 @Configuration
 @EnableMethodSecurity
+@SuppressWarnings("unused")
 public class SecurityConfig {
 
     @Bean
+    @SuppressWarnings("unused")
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
+    @SuppressWarnings("unused")
     SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
@@ -62,6 +65,7 @@ public class SecurityConfig {
 
     /** CORS_ORIGINS env se aata hai. Example: https://shopease.vercel.app,https://*.vercel.app  (default "*" = sab allowed) */
     @Bean
+    @SuppressWarnings("unused")
     CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.origins:*}") String origins) {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOriginPatterns(List.of(origins.trim().split("\\s*,\\s*")));

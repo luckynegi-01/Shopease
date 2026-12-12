@@ -8,6 +8,7 @@ import com.example.shop.util.Money;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ import java.util.Map;
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
-    private static final Sort NEWEST = Sort.by(Sort.Direction.DESC, "id");
+    private static final @NonNull Sort NEWEST = Sort.by(Sort.Direction.DESC, "id");
     private final StoreRepository stores;
     private final ProductRepository products;
     private final OrderRepository orders;
@@ -40,10 +41,10 @@ public class AdminController {
 
     @DeleteMapping("/stores/{id}")
     @Transactional
-    public Map<String, Object> deleteStore(@PathVariable Long id) {
+    public Map<String, Object> deleteStore(@PathVariable @NonNull Long id) {
         Store s = stores.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Store not found"));
         try {
-            stores.delete(s);
+            stores.delete(java.util.Objects.requireNonNull(s));
             stores.flush();
         } catch (DataIntegrityViolationException e) {
             throw new ApiException(HttpStatus.CONFLICT,
