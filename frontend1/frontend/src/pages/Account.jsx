@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
+import { ProfileSection } from '../components/Address'
 
 export default function Account() {
   const { user, notify } = useApp()
@@ -14,6 +15,7 @@ export default function Account() {
     setBusy(false)
   }
   return <div className="wrap" style={{ maxWidth: 480, padding: '32px 16px' }}>
+    <ProfileSection />
     <h2 className="h">Change password</h2>
     <form className="card" onSubmit={save}>
       <label>Current password</label><input type="password" name="currentPassword" required autoComplete="current-password" />

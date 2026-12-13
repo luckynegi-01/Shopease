@@ -3,6 +3,7 @@ import { Routes, Route, NavLink, useNavigate, Link } from 'react-router-dom'
 import { api, list, inr, cartItems, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import OrderCard from '../components/OrderCard'
+import { AddressPicker } from '../components/Address'
 const bought = os => os.filter(o => o.paymentStatus === 'PAID' && o.status !== 'CANCELLED')
 const amt = o => Number(o.total ?? o.totalAmount ?? 0)
 function Overview() {
@@ -34,7 +35,7 @@ function Cart() {
       <td><input type="number" min="1" defaultValue={i.qty} style={{ width: 70 }} onBlur={e => +e.target.value !== i.qty && run(() => api('/api/cart', { method: 'POST', body: { productId: i.id, quantity: Math.max(1, Number(e.target.value) || 1) } }))} /></td>
       <td>{inr(i.price * i.qty)}</td><td><button className="btn s d" onClick={() => run(() => api('/api/cart/' + i.id, { method: 'DELETE' }))}>Remove</button></td></tr>)}</tbody></table></div>
     <form className="card" style={{ marginTop: 16 }} onSubmit={async e => { e.preventDefault(); try { await api('/api/orders/checkout', { method: 'POST', body: { shippingAddress: new FormData(e.target).get('shippingAddress') } }); notify('Order placed!'); refreshCart(); nav('/dashboard/orders') } catch (x) { notify(x.message, true) } }}>
-      <h3>Total {inr(tot)}</h3><label>Shipping address</label><textarea name="shippingAddress" rows="3" required minLength={10} placeholder="House, street, city, PIN" /><button className="btn" style={{ marginTop: 14 }}>Place order</button></form></>
+      <h3>Total {inr(tot)}</h3><label>Shipping address</label><AddressPicker /><button className="btn" style={{ marginTop: 14 }}>Place order</button></form></>
 }
 function Orders({ title, only, empty }) {
   const { data, loading, error, reload } = useLoad(() => api('/api/orders'), []), o = only(list(data))
