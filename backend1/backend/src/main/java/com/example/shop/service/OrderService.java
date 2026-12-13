@@ -205,7 +205,7 @@ public class OrderService {
     public OrderResponse retryRefund(Long id) {
         Order o = orders.findWithLockById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
-        if (o.getStatus() != OrderStatus.CANCELLED || !"FAILED".equals(o.refundState())) {
+        if (!"FAILED".equals(o.refundState())) {
             throw new ApiException(HttpStatus.CONFLICT, "This order has no failed refund");
         }
         payments.refund(o);
