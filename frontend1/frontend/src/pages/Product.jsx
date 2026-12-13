@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import './Product.css'
+import VariantPicker from '../components/Variants'
 
 const lines = s => (s || '').split('\n').map(x => x.trim()).filter(Boolean)
 
@@ -36,6 +37,7 @@ export default function Product() {
       <div>
         {p.brand && <small>{p.brand}</small>}<h1>{p.title}</h1>
         <p>{reviews.length ? `★ ${avg} (${reviews.length} reviews)` : 'No reviews yet'}</p>
+        <VariantPicker id={p.id} />
         <p className="pd-price"><b>{inr(p.price)}</b>{off > 0 && <><s>{inr(p.mrp)}</s><span>{off}% OFF</span></>}</p>
         {p.delivery && <p>🚚 {p.delivery}</p>}
         <ul>{lines(p.features).map(x => <li key={x}>{x}</li>)}</ul>

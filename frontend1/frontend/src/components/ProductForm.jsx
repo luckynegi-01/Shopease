@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { categories } from '../categories'
+import { AddVariant } from './Variants'
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD
 const PRESET = import.meta.env.VITE_CLOUDINARY_PRESET
 
@@ -55,6 +56,7 @@ export default function ProductForm({ p, onSave, onCancel }) {
         </div>)}
       </div>
     </div>
+    {p && <AddVariant id={p.id} />}
     <F l="Description" n="description" p={p} area maxLength={2000} />
     <F l="Features (one per line)" n="features" p={p} area />
     <F l="Specifications (one per line, Name: Value)" n="specs" p={p} area />
