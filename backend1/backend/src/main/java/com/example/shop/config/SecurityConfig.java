@@ -46,7 +46,7 @@ public class SecurityConfig {
                 // /mine ko public GET rule se pehle rakhna zaruri hai (order matter karta hai)
                 .requestMatchers(HttpMethod.GET, "/api/stores/mine").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/products", "/api/stores", "/api/categories", "/api/banners").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/stores/*", "/api/stores/*/products", "/api/products/*", "/api/products/*/reviews", "/api/products/*/variants").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/stores/*", "/api/stores/*/products", "/api/products/*", "/api/products/*/reviews", "/api/products/*/variants", "/api/products/*/review-extras").permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e
                 .authenticationEntryPoint((req, res, ex) -> {

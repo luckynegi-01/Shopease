@@ -6,7 +6,7 @@ const PRESET = import.meta.env.VITE_CLOUDINARY_PRESET
 
 const isVideo = url => url.includes('/video/upload/')
 
-async function upload(file) {
+export async function upload(file) {
   const type = file.type.startsWith('video/') ? 'video' : 'image'
   if (file.size > (type === 'video' ? 50 : 10) * 1024 * 1024) throw new Error('Max size: image 10 MB, video 50 MB')
   if (!CLOUD || !PRESET) throw new Error('Cloudinary settings missing')

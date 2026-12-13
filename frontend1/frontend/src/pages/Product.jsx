@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import './Product.css'
+import ReviewList from '../components/ReviewList'
 import VariantPicker from '../components/Variants'
 
 const lines = s => (s || '').split('\n').map(x => x.trim()).filter(Boolean)
@@ -53,7 +54,7 @@ export default function Product() {
       {tab === 'Description' && <p style={{ whiteSpace: 'pre-line' }}>{p.description || 'No description.'}</p>}
       {tab === 'Specifications' && (lines(p.specs).length ? <table><tbody>{lines(p.specs).map(x => { const [k, ...v] = x.split(':'); return <tr key={x}><th>{k}</th><td>{v.join(':')}</td></tr> })}</tbody></table> : <p>No specifications.</p>)}
       {tab === 'Reviews' && <>
-        {reviews.map(r => <p key={r.id}><b>{r.name}</b> {'★'.repeat(r.rating)}<br />{r.comment}</p>)}
+        <ReviewList productId={id} reviews={reviews} />
         {user && <form onSubmit={review}><select name="rating">{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} ★</option>)}</select><textarea name="comment" maxLength={1000} placeholder="Your review" /><button className="btn s">Submit review</button></form>}
       </>}
     </div>
