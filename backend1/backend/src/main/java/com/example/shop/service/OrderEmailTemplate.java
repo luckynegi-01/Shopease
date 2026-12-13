@@ -1,9 +1,9 @@
 package com.example.shop.service;
 
+import org.springframework.web.util.HtmlUtils;
+
 import java.util.List;
 import java.util.Locale;
-
-import org.springframework.web.util.HtmlUtils;
 
 /** Order emails ka design aur text. Isme DB ya network nahi hai, isliye test karna aasan hai. */
 final class OrderEmailTemplate {
@@ -79,8 +79,9 @@ final class OrderEmailTemplate {
             return type == OrderEvent.Type.CANCELLED
                     ? new Copy(id + " cancelled by customer", "Order cancelled",
                     "Please do not ship this order. " + reason(v), red)
-                    : new Copy("New paid order #" + v.orderId(), "You have a new order",
-                    "Payment of " + total + " was received. Please pack and ship this order.", green);
+                    : new Copy("New order #" + v.orderId(), "You have a new order",
+                    (v.paid() ? "Payment of " + total + " was received." : "Cash on Delivery order of " + total + ".")
+                            + " Please pack and ship this order.", green);
         }
         if (to == Audience.ADMIN) {
             return new Copy("ACTION NEEDED: refund failed for order #" + v.orderId(), "Refund failed",

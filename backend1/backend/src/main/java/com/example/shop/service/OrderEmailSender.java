@@ -1,15 +1,11 @@
 package com.example.shop.service;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
+import com.example.shop.entity.Order;
+import com.example.shop.entity.PaymentStatus;
+import com.example.shop.entity.User;
+import com.example.shop.repository.OrderRepository;
+import com.example.shop.service.OrderEmailTemplate.Audience;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,12 +15,15 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.example.shop.entity.Order;
-import com.example.shop.entity.PaymentStatus;
-import com.example.shop.entity.User;
-import com.example.shop.repository.OrderRepository;
-import com.example.shop.service.OrderEmailTemplate.Audience;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /** Order emails Brevo se. Transaction commit hone ke baad, background thread mein. */
 @Component
@@ -92,7 +91,7 @@ public class OrderEmailSender {
         List<Mail> mails = new ArrayList<>();
         mails.add(mail(view, type, Audience.CUSTOMER, o.getUser().getEmail(), o.getUser().getName()));
 
-        boolean newPaidOrder = type == OrderEvent.Type.CONFIRMED && view.paid();
+        boolean newPaidOrder = type == OrderEvent.Type.CONFIRMED && (view.paid() || o.cod());
         boolean cancelledByCustomer = type == OrderEvent.Type.CANCELLED && view.cancelReason() != null
                 && view.cancelReason().startsWith("Cancelled by customer");
         if (newPaidOrder || cancelledByCustomer) {

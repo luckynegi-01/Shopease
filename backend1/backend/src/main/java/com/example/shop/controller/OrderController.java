@@ -25,7 +25,7 @@ public class OrderController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, List<OrderResponse>> checkout(@AuthenticationPrincipal AuthUser user,
                                                      @Valid @RequestBody CheckoutRequest req) {
-        return Map.of("orders", orders.checkout(user.id(), req.shippingAddress(), req.couponCode()));
+        return Map.of("orders", orders.checkout(user.id(), req.shippingAddress(), req.couponCode(), req.paymentMethod()));
     }
 
     @GetMapping

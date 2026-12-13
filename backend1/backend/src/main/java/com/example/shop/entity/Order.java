@@ -54,6 +54,9 @@ public class Order {
     private Long shippingPaise;
     private Long discountPaise;
     private String couponCode;
+    private String paymentMethod; // "COD" ya khali (online)
+
+    public boolean cod() { return "COD".equals(paymentMethod); }
     private Instant refundedAt;
     @Column(length = 400)
     private String cancelReason;

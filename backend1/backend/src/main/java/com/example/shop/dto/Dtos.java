@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public final class Dtos {
@@ -44,13 +45,15 @@ public final class Dtos {
     public record CartResponse(List<CartItemResponse> items, BigDecimal total) {}
     public record CheckoutRequest(
             @NotBlank @Size(min = 10, message = "Please provide the complete shipping address.") String shippingAddress,
-            @Size(max = 30) String couponCode) {}
+            @Size(max = 30) String couponCode,
+            @Pattern(regexp = "ONLINE|COD") String paymentMethod) {}
     public record StatusRequest(@NotBlank String status) {}
     public record OrderItemResponse(Long productId, String title, long pricePaise, BigDecimal price, int quantity, String imageUrl) {}
     public record OrderResponse(Long id, String storeSlug, long totalPaise, BigDecimal total, String status,
             String paymentStatus, String shippingAddress, Instant createdAt, List<OrderItemResponse> items,
             BigDecimal commission, String refundStatus, Instant refundedAt, String cancelReason,
-            BigDecimal shipping, BigDecimal discount, String couponCode) {}
+            BigDecimal shipping, BigDecimal discount, String couponCode,
+            String paymentMethod) {}
     public record CancelRequest(@Size(max = 300, message = "Reason must be 300 characters or less.") String reason) {}
     public record CatalogProduct(Long id, String title, String description, BigDecimal price,
             int stock, String imageUrl, String storeName, String storeSlug, String category) {}

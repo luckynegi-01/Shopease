@@ -1,21 +1,10 @@
 package com.example.shop.service;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
-import java.util.Map;
-import java.util.TreeMap;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-
+import com.example.shop.entity.*;
+import com.example.shop.exception.ApiException;
+import com.example.shop.repository.OrderRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,13 +13,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.shop.entity.Order;
-import com.example.shop.entity.OrderStatus;
-import com.example.shop.entity.PaymentStatus;
-import com.example.shop.exception.ApiException;
-import com.example.shop.repository.OrderRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.net.URI;
+import java.net.http.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.*;
 
 @Service
 public class PaymentService {
@@ -57,6 +48,7 @@ public class PaymentService {
     @Transactional
     public Checkout start(Long orderId, Long userId) {
         Order o = own(orderId, userId);
+        if (o.cod()) throw new ApiException(HttpStatus.CONFLICT, "This is a Cash on Delivery order");
         if (o.getStatus() == OrderStatus.CANCELLED || o.getPaymentStatus() == PaymentStatus.PAID) {
             throw new ApiException(HttpStatus.CONFLICT, "This order cannot be paid");
         }

@@ -1,34 +1,21 @@
 package com.example.shop.service;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import com.example.shop.dto.Dtos.*;
+import com.example.shop.entity.*;
+import com.example.shop.exception.ApiException;
+import com.example.shop.repository.*;
+import com.example.shop.security.AuthUser;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.shop.dto.Dtos.*;
-import com.example.shop.dto.Dtos.OrderResponse;
-import com.example.shop.entity.CartItem;
-import com.example.shop.entity.Order;
-import com.example.shop.entity.OrderItem;
-import com.example.shop.entity.OrderStatus;
-import com.example.shop.entity.PaymentStatus;
-import com.example.shop.entity.Product;
-import com.example.shop.entity.Store;
-import com.example.shop.entity.User;
-import com.example.shop.exception.ApiException;
-import com.example.shop.repository.CartItemRepository;
-import com.example.shop.repository.OrderRepository;
-import com.example.shop.repository.ProductRepository;
-import com.example.shop.repository.StoreRepository;
-import com.example.shop.repository.UserRepository;
-import com.example.shop.security.AuthUser;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class OrderService {
@@ -68,7 +55,8 @@ public class OrderService {
      * Poora method ek transaction hai: koi bhi item ka stock kam ho to sab rollback ho jata hai.
      */
     @Transactional
-    public List<OrderResponse> checkout(@NonNull Long userId, String address, String couponCode) {
+    public List<OrderResponse> checkout(@NonNull Long userId, String address, String couponCode, String paymentMethod) {
+        boolean cod = "COD".equals(paymentMethod);
         delivery.requireDeliverable(address);
         List<CartItem> items = cart.findWithProductByUserId(userId);
         if (items.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
@@ -117,8 +105,16 @@ public class OrderService {
             o.setTotalPaise(total + shipping - off);
             // Coupon ka kharcha platform uthata hai, seller ka hissa kam nahi hota
             o.setCommissionPaise(total / 10 - off);
+            if (cod) {
+                if (o.getTotalPaise() > 500_000) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "Cash on Delivery is available up to Rs 5000 per order");
+                }
+                o.setPaymentMethod("COD");
+                o.setStatus(OrderStatus.CONFIRMED);
+            }
             Order saved = orders.save(o);
-            events.publishEvent(new OrderEvent(saved.getId(), OrderEvent.Type.PLACED));
+            events.publishEvent(new OrderEvent(saved.getId(),
+                    cod ? OrderEvent.Type.CONFIRMED : OrderEvent.Type.PLACED));
             created.add(saved);
         }
         cart.deleteAll(items);
@@ -163,7 +159,7 @@ public class OrderService {
         }
 
         boolean paid = o.getPaymentStatus() == PaymentStatus.PAID;
-        if (!paid) {
+        if (!paid && !o.cod()) {
             if (next != OrderStatus.CANCELLED) {
                 throw new ApiException(HttpStatus.CONFLICT,
                         "Order abhi paid nahi hai. Customer ke payment karne tak ise sirf cancel kiya ja sakta hai.");
@@ -177,6 +173,7 @@ public class OrderService {
             return Mapper.order(o);
         }
         o.setStatus(next);
+        if (next == OrderStatus.DELIVERED && o.cod()) o.setPaymentStatus(PaymentStatus.PAID); // cash mil gaya
         OrderEvent.Type type = switch (next) {
             case CONFIRMED -> OrderEvent.Type.CONFIRMED;
             case SHIPPED -> OrderEvent.Type.SHIPPED;
