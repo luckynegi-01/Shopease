@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Routes, Route, NavLink } from 'react-router-dom'
 import { api, list, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
+import AdminContent from './AdminContent'
 
 const useAd = p => useLoad(() => api(p === 'users' ? '/api/users' : '/api/admin/' + p), [p])
 const kind = r => /admin/i.test(r || '') ? 'admin' : /merchant|seller/i.test(r || '') ? 'seller' : 'customer'
@@ -46,6 +47,6 @@ function Everything() {
 }
 
 export default function AdminPanel() {
-  return <div className="wrap dash"><aside className="side"><NavLink to="/admin" end>Everything</NavLink><NavLink to="/admin/users">Users</NavLink><NavLink to="/admin/stores">Stores</NavLink><NavLink to="/admin/products">Products</NavLink><NavLink to="/admin/orders">Orders</NavLink></aside>
-    <div><Routes><Route index element={<Everything />} /><Route path="users" element={<UsersP />} /><Route path="stores" element={<StoresP />} /><Route path="products" element={<ProductsP />} /><Route path="orders" element={<OrdersP />} /></Routes></div></div>
+  return <div className="wrap dash"><aside className="side"><NavLink to="/admin" end>Everything</NavLink><NavLink to="/admin/users">Users</NavLink><NavLink to="/admin/stores">Stores</NavLink><NavLink to="/admin/products">Products</NavLink><NavLink to="/admin/orders">Orders</NavLink><NavLink to="/admin/content">Categories & banners</NavLink></aside>
+    <div><Routes><Route index element={<Everything />} /><Route path="users" element={<UsersP />} /><Route path="stores" element={<StoresP />} /><Route path="products" element={<ProductsP />} /><Route path="orders" element={<OrdersP />} /><Route path="content" element={<AdminContent />} /></Routes></div></div>
 }

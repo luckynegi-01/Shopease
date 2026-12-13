@@ -4,6 +4,7 @@ import { api, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import ProductCard from '../components/ProductCard'
 import { categories, categoryOf } from '../categories'
+import Banners from '../components/Banners'
 import { loadAll } from './Store'
 
 function readWishlist() {
@@ -82,6 +83,7 @@ export default function CustomerHome() {
     </aside>
 
     <div className="customer-content">
+      <Banners />
       <section className="customer-hero">
         <div className="customer-hero-copy">
           <span className="eyebrow">WELCOME TO SHOPEASE, {firstName.toUpperCase()}</span>

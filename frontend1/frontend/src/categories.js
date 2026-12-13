@@ -1,3 +1,5 @@
+import { api } from './api'
+
 const make = (name, icon, words) => ({ name, icon, keywords: new RegExp(`\\b(${words})(s|es)?\\b`, 'i') })
 
 export const categories = [
@@ -11,6 +13,18 @@ export const categories = [
   make('Books & Stationery', '📚', 'book|stationery|notebook|pen|paper|journal'),
   make('Health & Wellness', '💚', 'health|wellness|vitamin|medical|protein'),
 ]
+
+// Admin panel wali list server se aati hai; fail ho to upar wali default list chalti hai
+const defaults = [...categories]
+export async function loadCategories() {
+  const rows = await api('/api/categories')
+  if (!rows.length) return
+  categories.splice(0, categories.length, ...rows.map(r => {
+    const old = defaults.find(d => d.name === r.name)
+    const words = r.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return { name: r.name, icon: r.icon || old?.icon || '🏷️', keywords: old?.keywords || new RegExp(`\\b${words}\\b`, 'i') }
+  }))
+}
 
 export function categoryOf(p) {
   if (p.category) return p.category

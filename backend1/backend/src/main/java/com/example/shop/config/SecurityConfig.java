@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // /mine ko public GET rule se pehle rakhna zaruri hai (order matter karta hai)
                 .requestMatchers(HttpMethod.GET, "/api/stores/mine").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/products", "/api/stores").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products", "/api/stores", "/api/categories", "/api/banners").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/stores/*", "/api/stores/*/products", "/api/products/*", "/api/products/*/reviews").permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e
