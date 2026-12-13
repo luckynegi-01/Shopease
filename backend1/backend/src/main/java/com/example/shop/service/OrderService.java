@@ -12,6 +12,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.shop.dto.Dtos.*;
 import com.example.shop.dto.Dtos.OrderResponse;
 import com.example.shop.entity.CartItem;
 import com.example.shop.entity.Order;
@@ -45,10 +46,12 @@ public class OrderService {
     private final PaymentService payments;
     private final ApplicationEventPublisher events;
     private final PricingService pricing;
+    private final DeliveryService delivery;
 
     public OrderService(OrderRepository orders, CartItemRepository cart, ProductRepository products,
                         StoreRepository stores, UserRepository users, PaymentService payments,
-                        ApplicationEventPublisher events, PricingService pricing) {
+                        ApplicationEventPublisher events, PricingService pricing,
+                        DeliveryService delivery) {
         this.orders = orders;
         this.cart = cart;
         this.products = products;
@@ -57,6 +60,7 @@ public class OrderService {
         this.payments = payments;
         this.events = events;
         this.pricing = pricing;
+        this.delivery = delivery;
     }
 
     /**
@@ -65,6 +69,7 @@ public class OrderService {
      */
     @Transactional
     public List<OrderResponse> checkout(@NonNull Long userId, String address, String couponCode) {
+        delivery.requireDeliverable(address);
         List<CartItem> items = cart.findWithProductByUserId(userId);
         if (items.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
 

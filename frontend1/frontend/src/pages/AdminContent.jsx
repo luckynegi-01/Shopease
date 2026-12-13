@@ -3,7 +3,7 @@ import { useApp } from '../AppContext'
 
 export default function AdminContent() {
   const { notify } = useApp()
-  const cats = useLoad(() => api('/api/categories'), []), bans = useLoad(() => api('/api/banners'), []), coupons = useLoad(() => api('/api/coupons'), [])
+  const cats = useLoad(() => api('/api/categories'), []), bans = useLoad(() => api('/api/banners'), []), coupons = useLoad(() => api('/api/coupons'), []), zones = useLoad(() => api('/api/delivery-zones'), [])
   const run = async (fn, msg, src) => {
     try { await fn(); notify(msg); src.reload(); return true } catch (e) { notify(e.message, true); return false }
   }
@@ -53,6 +53,19 @@ export default function AdminContent() {
       <td><b>{c.code}</b></td>
       <td>{c.percent ? c.percent + '% off' : '₹' + c.flatPaise / 100 + ' off'}, min ₹{c.minPaise / 100}{c.expiresOn && ', till ' + c.expiresOn}</td>
       <td><button className="btn s o" onClick={() => run(() => api(`/api/coupons/${c.id}/toggle`, { method: 'PATCH' }), 'Updated', coupons)}>{c.active ? 'Disable' : 'Enable'}</button></td>
+    </tr>)}</tbody></table></div>
+
+    <h2 className="h" style={{ marginTop: 28 }}>Delivery areas</h2>
+    <p>No areas added means delivery everywhere. Once you add one, orders are accepted only for the listed areas.</p>
+    {zones.error && <p>{zones.error}</p>}
+    <form className="card row" onSubmit={add('/api/delivery-zones', 'Area saved', zones)}>
+      <input name="prefix" placeholder="First 3 digits of PIN (462)" required pattern="[1-9][0-9]{2}" maxLength={3} />
+      <input name="days" type="number" min="1" max="30" placeholder="Delivery days" required />
+      <button className="btn">Save</button>
+    </form>
+    <div className="tw card"><table><tbody>{list(zones.data).map(z => <tr key={z.id}>
+      <td>{z.prefix}xxx</td><td>{z.days} days</td>
+      <td><button className="btn s d" onClick={() => remove('/api/delivery-zones/' + z.id, zones)}>Delete</button></td>
     </tr>)}</tbody></table></div>
   </>
 }
