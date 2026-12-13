@@ -29,8 +29,10 @@ export default function Product() {
   }
   return <div className="wrap pd">
     <div className="pd-top">
-      <div className="pd-thumbs">{pics.map((s, i) => <button key={s + i} className={i === pic ? 'on' : ''} onClick={() => setPic(i)}><img src={s} alt={`Photo ${i + 1}`} /></button>)}</div>
-      <div className="pd-main">{off > 0 && <span className="pd-off">-{off}%</span>}{pics[pic] ? <img src={pics[pic]} alt={p.title} /> : '🛍️'}</div>
+      <div className="pd-thumbs">{pics.map((s, i) => <button key={s + i} className={i === pic ? 'on' : ''} onClick={() => setPic(i)}>{s.includes('/video/upload/') ? <span aria-label="Video">▶</span> : <img src={s} alt={`Photo ${i + 1}`} />}</button>)}</div>
+      <div className="pd-main">{off > 0 && <span className="pd-off">-{off}%</span>}{!pics[pic] ? '🛍️' : pics[pic].includes('/video/upload/')
+        ? <video key={pics[pic]} src={pics[pic]} controls playsInline style={{ width: '100%', maxHeight: '100%' }} />
+        : <img src={pics[pic]} alt={p.title} />}</div>
       <div>
         {p.brand && <small>{p.brand}</small>}<h1>{p.title}</h1>
         <p>{reviews.length ? `★ ${avg} (${reviews.length} reviews)` : 'No reviews yet'}</p>
