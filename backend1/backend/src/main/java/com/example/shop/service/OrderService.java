@@ -12,7 +12,6 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.shop.dto.Dtos.*;
 import com.example.shop.dto.Dtos.OrderResponse;
 import com.example.shop.entity.CartItem;
 import com.example.shop.entity.Order;
@@ -45,10 +44,11 @@ public class OrderService {
     private final UserRepository users;
     private final PaymentService payments;
     private final ApplicationEventPublisher events;
+    private final PricingService pricing;
 
     public OrderService(OrderRepository orders, CartItemRepository cart, ProductRepository products,
                         StoreRepository stores, UserRepository users, PaymentService payments,
-                        ApplicationEventPublisher events) {
+                        ApplicationEventPublisher events, PricingService pricing) {
         this.orders = orders;
         this.cart = cart;
         this.products = products;
@@ -56,6 +56,7 @@ public class OrderService {
         this.users = users;
         this.payments = payments;
         this.events = events;
+        this.pricing = pricing;
     }
 
     /**
@@ -63,7 +64,7 @@ public class OrderService {
      * Poora method ek transaction hai: koi bhi item ka stock kam ho to sab rollback ho jata hai.
      */
     @Transactional
-    public List<OrderResponse> checkout(@NonNull Long userId, String address) {
+    public List<OrderResponse> checkout(@NonNull Long userId, String address, String couponCode) {
         List<CartItem> items = cart.findWithProductByUserId(userId);
         if (items.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Your cart is empty.");
 
@@ -78,6 +79,10 @@ public class OrderService {
 
         User user = users.getReferenceById(userId);
         List<Order> created = new ArrayList<>();
+        List<Long> subtotals = byStore.values().stream()
+                .map(l -> l.stream().mapToLong(ci -> ci.getProduct().getPricePaise() * ci.getQuantity()).sum())
+                .toList();
+        PricingService.Discount discount = pricing.discount(couponCode, userId, subtotals);
         for (List<CartItem> list : byStore.values()) {
             Order o = new Order();
             o.setUser(user);
@@ -99,7 +104,14 @@ public class OrderService {
                 o.getItems().add(oi);
                 total += p.getPricePaise() * ci.getQuantity();
             }
-            o.setTotalPaise(total);
+            long shipping = pricing.shipping(total);
+            long off = created.size() == discount.orderIndex() ? discount.paise() : 0;
+            o.setShippingPaise(shipping);
+            o.setDiscountPaise(off);
+            if (created.size() == discount.orderIndex()) o.setCouponCode(discount.code());
+            o.setTotalPaise(total + shipping - off);
+            // Coupon ka kharcha platform uthata hai, seller ka hissa kam nahi hota
+            o.setCommissionPaise(total / 10 - off);
             Order saved = orders.save(o);
             events.publishEvent(new OrderEvent(saved.getId(), OrderEvent.Type.PLACED));
             created.add(saved);

@@ -51,6 +51,9 @@ public class Order {
     private String razorpayRefundId;
     // Refund tracking: PENDING, PROCESSED ya FAILED (String rakha hai taaki DB column baad mein na toote)
     private String refundStatus;
+    private Long shippingPaise;
+    private Long discountPaise;
+    private String couponCode;
     private Instant refundedAt;
     @Column(length = 400)
     private String cancelReason;
@@ -60,7 +63,7 @@ public class Order {
     private List<OrderItem> items = new ArrayList<>();
 
     @PrePersist
-    void setFee() { commissionPaise = totalPaise / 10; }
+    void setFee() { if (commissionPaise == null) commissionPaise = totalPaise / 10; }
 
     public long commission() { return commissionPaise != null ? commissionPaise : totalPaise / 10; }
 

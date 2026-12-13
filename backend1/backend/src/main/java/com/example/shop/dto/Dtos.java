@@ -43,12 +43,14 @@ public final class Dtos {
             BigDecimal price, int quantity, BigDecimal lineTotal, int stock, String imageUrl) {}
     public record CartResponse(List<CartItemResponse> items, BigDecimal total) {}
     public record CheckoutRequest(
-            @NotBlank @Size(min = 10, message = "Please provide the complete shipping address.") String shippingAddress) {}
+            @NotBlank @Size(min = 10, message = "Please provide the complete shipping address.") String shippingAddress,
+            @Size(max = 30) String couponCode) {}
     public record StatusRequest(@NotBlank String status) {}
     public record OrderItemResponse(Long productId, String title, long pricePaise, BigDecimal price, int quantity, String imageUrl) {}
     public record OrderResponse(Long id, String storeSlug, long totalPaise, BigDecimal total, String status,
             String paymentStatus, String shippingAddress, Instant createdAt, List<OrderItemResponse> items,
-            BigDecimal commission, String refundStatus, Instant refundedAt, String cancelReason) {}
+            BigDecimal commission, String refundStatus, Instant refundedAt, String cancelReason,
+            BigDecimal shipping, BigDecimal discount, String couponCode) {}
     public record CancelRequest(@Size(max = 300, message = "Reason must be 300 characters or less.") String reason) {}
     public record CatalogProduct(Long id, String title, String description, BigDecimal price,
             int stock, String imageUrl, String storeName, String storeSlug, String category) {}

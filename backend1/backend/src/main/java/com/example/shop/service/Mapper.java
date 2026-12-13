@@ -38,6 +38,8 @@ final class Mapper {
         return new OrderResponse(o.getId(), o.getStore().getSlug(), o.getTotalPaise(),
                 Money.toRupees(o.getTotalPaise()), o.getStatus().name(), o.getPaymentStatus().name(),
                 o.getShippingAddress(), o.getCreatedAt(), items, Money.toRupees(o.commission()),
-                o.refundState(), o.getRefundedAt(), o.getCancelReason());
+                o.refundState(), o.getRefundedAt(), o.getCancelReason(),
+                Money.toRupees(o.getShippingPaise() == null ? 0 : o.getShippingPaise()),
+                Money.toRupees(o.getDiscountPaise() == null ? 0 : o.getDiscountPaise()), o.getCouponCode());
     }
 }

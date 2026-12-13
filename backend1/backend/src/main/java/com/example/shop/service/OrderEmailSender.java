@@ -74,11 +74,18 @@ public class OrderEmailSender {
 
     /** Kis event par kisko email jaye. */
     private List<Mail> build(Order o, OrderEvent.Type type) {
+        List<OrderEmailTemplate.Line> lines = new ArrayList<>(o.getItems().stream()
+                .map(i -> new OrderEmailTemplate.Line(i.getTitle(), i.getQuantity(), i.getPricePaise()))
+                .toList());
+        if (o.getShippingPaise() != null && o.getShippingPaise() > 0) {
+            lines.add(new OrderEmailTemplate.Line("Shipping", 1, o.getShippingPaise()));
+        }
+        if (o.getDiscountPaise() != null && o.getDiscountPaise() > 0) {
+            lines.add(new OrderEmailTemplate.Line("Coupon " + o.getCouponCode(), 1, -o.getDiscountPaise()));
+        }
         OrderEmailTemplate.View view = new OrderEmailTemplate.View(o.getId(), o.getUser().getName(),
                 o.getStore().getName(),
-                o.getItems().stream()
-                        .map(i -> new OrderEmailTemplate.Line(i.getTitle(), i.getQuantity(), i.getPricePaise()))
-                        .toList(),
+                lines,
                 o.getTotalPaise(), o.getShippingAddress(), o.getPaymentStatus() == PaymentStatus.PAID,
                 o.refundState(), o.getCancelReason());
 
