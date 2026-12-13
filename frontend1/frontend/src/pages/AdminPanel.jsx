@@ -28,8 +28,9 @@ const Stores = ({ src }) => <Table title="Stores" src={src} cols={[['ID', r => r
 const Products = ({ src }) => <Table title="Products" src={src} cols={[['ID', r => r.id], ['Title', r => r.title], ['Price', r => inr(r.price)], ['Stock', r => r.stock], ['Store', r => r.storeName], ['Status', r => r.active ? 'Visible' : 'Hidden']]}
   actions={(r, run) => <button className={'btn s ' + (r.active ? 'd' : 'o')} onClick={() => run(() => api('/api/products/' + r.id, { method: 'PATCH', body: { active: !r.active } }), r.active ? 'Product hidden' : 'Product visible')()}>{r.active ? 'Hide' : 'Show'}</button>} />
 
-const Orders = ({ src }) => <Table title="Orders" src={src} cols={[['Order', r => '#' + r.id], ['Store', r => r.storeName], ['Customer', r => r.customerEmail], ['Total', r => inr(r.total)], ['Fee 10%', r => inr(r.commission)], ['Payment', r => r.paymentStatus], ['Status', r => <span className={'badge ' + r.status}>{r.status}</span>]]}
-  actions={(r, run) => <select value={r.status} onChange={e => run(() => api(`/api/orders/${r.id}/status`, { method: 'PATCH', body: { status: e.target.value } }), 'Order updated')()} style={{ width: 140 }}>{STATUS.map(x => <option key={x}>{x}</option>)}</select>} />
+const Orders = ({ src }) => <Table title="Orders" src={src} cols={[['Order', r => '#' + r.id], ['Store', r => r.storeName], ['Customer', r => r.customerEmail], ['Total', r => inr(r.total)], ['Fee 10%', r => inr(r.commission)], ['Payment', r => r.paymentStatus], ['Status', r => <span className={'badge ' + r.status}>{r.status}</span>], ['Refund', r => r.refundStatus || '-']]}
+  actions={(r, run) => <><select value={r.status} onChange={e => run(() => api(`/api/orders/${r.id}/status`, { method: 'PATCH', body: { status: e.target.value } }), 'Order updated')()} style={{ width: 140 }}>{STATUS.map(x => <option key={x}>{x}</option>)}</select>
+    {r.refundStatus === 'FAILED' && <>{' '}<button className="btn s d" onClick={run(() => api(`/api/orders/${r.id}/retry-refund`, { method: 'POST' }), 'Refund started')}>Retry refund</button></>}</>} />
 
 const solo = (C, p) => function Solo() { return <C src={useAd(p)} /> }
 const UsersP = solo(Users, 'users'), StoresP = solo(Stores, 'stores'), ProductsP = solo(Products, 'products'), OrdersP = solo(Orders, 'orders')

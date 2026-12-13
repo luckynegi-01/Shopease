@@ -48,12 +48,14 @@ public final class Dtos {
     public record OrderItemResponse(Long productId, String title, long pricePaise, BigDecimal price, int quantity, String imageUrl) {}
     public record OrderResponse(Long id, String storeSlug, long totalPaise, BigDecimal total, String status,
             String paymentStatus, String shippingAddress, Instant createdAt, List<OrderItemResponse> items,
-            BigDecimal commission) {}
+            BigDecimal commission, String refundStatus, Instant refundedAt, String cancelReason) {}
+    public record CancelRequest(@Size(max = 300, message = "Reason must be 300 characters or less.") String reason) {}
     public record CatalogProduct(Long id, String title, String description, BigDecimal price,
             int stock, String imageUrl, String storeName, String storeSlug, String category) {}
     public record AdminStoreResponse(Long id, String name, String slug, String ownerName, String ownerEmail) {}
     public record AdminProductResponse(Long id, String title, BigDecimal price, int stock,
             boolean active, String storeName, String storeSlug) {}
     public record AdminOrderResponse(Long id, String storeName, String customerName, String customerEmail,
-            BigDecimal total, String status, String paymentStatus, Instant createdAt, BigDecimal commission) {}
+            BigDecimal total, String status, String paymentStatus, Instant createdAt, BigDecimal commission,
+            String refundStatus) {}
 }

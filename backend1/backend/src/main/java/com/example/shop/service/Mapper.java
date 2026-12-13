@@ -37,6 +37,7 @@ final class Mapper {
                 .toList();
         return new OrderResponse(o.getId(), o.getStore().getSlug(), o.getTotalPaise(),
                 Money.toRupees(o.getTotalPaise()), o.getStatus().name(), o.getPaymentStatus().name(),
-                o.getShippingAddress(), o.getCreatedAt(), items, Money.toRupees(o.commission()));
+                o.getShippingAddress(), o.getCreatedAt(), items, Money.toRupees(o.commission()),
+                o.refundState(), o.getRefundedAt(), o.getCancelReason());
     }
 }

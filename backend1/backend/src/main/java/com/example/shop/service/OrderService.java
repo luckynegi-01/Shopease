@@ -1,20 +1,34 @@
 package com.example.shop.service;
 
-import com.example.shop.dto.Dtos.*;
-import com.example.shop.entity.*;
-import com.example.shop.exception.ApiException;
-import com.example.shop.repository.*;
-import com.example.shop.security.AuthUser;
-import org.springframework.http.HttpStatus;
-import org.springframework.lang.NonNull;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.shop.dto.Dtos.*;
+import com.example.shop.dto.Dtos.OrderResponse;
+import com.example.shop.entity.CartItem;
+import com.example.shop.entity.Order;
+import com.example.shop.entity.OrderItem;
+import com.example.shop.entity.OrderStatus;
+import com.example.shop.entity.PaymentStatus;
+import com.example.shop.entity.Product;
+import com.example.shop.entity.Store;
+import com.example.shop.entity.User;
+import com.example.shop.exception.ApiException;
+import com.example.shop.repository.CartItemRepository;
+import com.example.shop.repository.OrderRepository;
+import com.example.shop.repository.ProductRepository;
+import com.example.shop.repository.StoreRepository;
+import com.example.shop.repository.UserRepository;
+import com.example.shop.security.AuthUser;
 
 @Service
 public class OrderService {
@@ -30,15 +44,18 @@ public class OrderService {
     private final StoreRepository stores;
     private final UserRepository users;
     private final PaymentService payments;
+    private final ApplicationEventPublisher events;
 
     public OrderService(OrderRepository orders, CartItemRepository cart, ProductRepository products,
-                        StoreRepository stores, UserRepository users, PaymentService payments) {
+                        StoreRepository stores, UserRepository users, PaymentService payments,
+                        ApplicationEventPublisher events) {
         this.orders = orders;
         this.cart = cart;
         this.products = products;
         this.stores = stores;
         this.users = users;
         this.payments = payments;
+        this.events = events;
     }
 
     /**
@@ -83,7 +100,9 @@ public class OrderService {
                 total += p.getPricePaise() * ci.getQuantity();
             }
             o.setTotalPaise(total);
-            created.add(orders.save(o));
+            Order saved = orders.save(o);
+            events.publishEvent(new OrderEvent(saved.getId(), OrderEvent.Type.PLACED));
+            created.add(saved);
         }
         cart.deleteAll(items);
         return created.stream().map(Mapper::order).toList();
@@ -137,10 +156,59 @@ public class OrderService {
         }
 
         if (next == OrderStatus.CANCELLED) {
-            if (paid) payments.refund(o); // fail hua to exception -> poora transaction rollback, order cancel nahi hoga
-            for (OrderItem i : o.getItems()) products.incrementStock(i.getProduct().getId(), i.getQuantity());
+            cancel(o, "Cancelled by the store");
+            return Mapper.order(o);
         }
         o.setStatus(next);
+        OrderEvent.Type type = switch (next) {
+            case CONFIRMED -> OrderEvent.Type.CONFIRMED;
+            case SHIPPED -> OrderEvent.Type.SHIPPED;
+            case DELIVERED -> OrderEvent.Type.DELIVERED;
+            default -> null;
+        };
+        if (type != null) events.publishEvent(new OrderEvent(o.getId(), type));
         return Mapper.order(o);
+    }
+
+    /** Customer sirf apna order, aur sirf ship hone se pehle, cancel kar sakta hai. */
+    @Transactional
+    public OrderResponse cancelByCustomer(Long id, Long userId, String reason) {
+        Order o = orders.findWithLockById(id)
+                .filter(x -> x.getUser().getId().equals(userId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
+        if (o.getStatus() == OrderStatus.CANCELLED) return Mapper.order(o);
+        if (o.getStatus() != OrderStatus.PENDING && o.getStatus() != OrderStatus.CONFIRMED) {
+            throw new ApiException(HttpStatus.CONFLICT, "This order has already been shipped and cannot be cancelled.");
+        }
+        String note = reason == null || reason.isBlank() ? "" : ": " + reason.trim();
+        cancel(o, "Cancelled by customer" + note);
+        return Mapper.order(o);
+    }
+
+    @Transactional
+    public OrderResponse retryRefund(Long id) {
+        Order o = orders.findWithLockById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
+        if (o.getStatus() != OrderStatus.CANCELLED || !"FAILED".equals(o.refundState())) {
+            throw new ApiException(HttpStatus.CONFLICT, "This order has no failed refund");
+        }
+        payments.refund(o);
+        if ("PROCESSED".equals(o.getRefundStatus())) {
+            events.publishEvent(new OrderEvent(o.getId(), OrderEvent.Type.REFUND_PROCESSED));
+        }
+        return Mapper.order(o);
+    }
+
+    /** Cancel ka ek hi raasta: refund, stock wapas, status aur email. */
+    private void cancel(Order o, String reason) {
+        // Refund fail hua to exception -> poora transaction rollback, order cancel nahi hoga
+        if (o.getPaymentStatus() == PaymentStatus.PAID) payments.refund(o);
+        for (OrderItem i : o.getItems()) products.incrementStock(i.getProduct().getId(), i.getQuantity());
+        o.setStatus(OrderStatus.CANCELLED);
+        o.setCancelReason(reason);
+        events.publishEvent(new OrderEvent(o.getId(), OrderEvent.Type.CANCELLED));
+        if ("FAILED".equals(o.getRefundStatus())) {
+            events.publishEvent(new OrderEvent(o.getId(), OrderEvent.Type.REFUND_FAILED));
+        }
     }
 }
