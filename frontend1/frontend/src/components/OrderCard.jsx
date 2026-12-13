@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api, inr, list } from '../api'
 import { useApp } from '../AppContext'
 import { payOrder } from '../razorpay'
+import Tracking from './Tracking'
 
 // Rules enforced by the backend: unpaid -> CANCEL only; paid -> PENDING > CONFIRMED > SHIPPED > DELIVERED (cannot cancel after SHIPPED)
 const PAID_NEXT = { PENDING: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['SHIPPED', 'CANCELLED'], SHIPPED: ['DELIVERED'] }
@@ -58,6 +59,7 @@ export default function OrderCard({ o, admin, done }) {
     <p style={{ margin: '8px 0 0', color: 'var(--mut)', fontSize: 14 }}>{items.map(i => <span key={i.productId} style={{ display: 'block', marginBottom: 6 }}>{i.imageUrl && <img className="thumb" src={i.imageUrl} alt="" />}{i.title} × {i.quantity}</span>)}{o.shippingAddress && <>Ship to: {o.shippingAddress}</>}</p>
     {(o.shipping > 0 || o.discount > 0) && <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--mut)' }}>
       {o.shipping > 0 && <>Shipping: {inr(o.shipping)} </>}{o.discount > 0 && <>Coupon {o.couponCode}: −{inr(o.discount)}</>}</p>}
+    <Tracking o={o} seller={admin} />
     {o.cancelReason && <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--mut)' }}>{o.cancelReason}</p>}
     {refundText && <p role="status" style={{ margin: '8px 0 0', fontSize: 14, fontWeight: 700 }}>{refundText}</p>}
     {canCancel && (asking

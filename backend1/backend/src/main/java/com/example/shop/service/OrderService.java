@@ -173,6 +173,8 @@ public class OrderService {
             return Mapper.order(o);
         }
         o.setStatus(next);
+        if (next == OrderStatus.SHIPPED) o.setShippedAt(java.time.Instant.now());
+        if (next == OrderStatus.DELIVERED) o.setDeliveredAt(java.time.Instant.now());
         if (next == OrderStatus.DELIVERED && o.cod()) o.setPaymentStatus(PaymentStatus.PAID); // cash mil gaya
         OrderEvent.Type type = switch (next) {
             case CONFIRMED -> OrderEvent.Type.CONFIRMED;
