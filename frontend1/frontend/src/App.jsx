@@ -15,6 +15,7 @@ import AdminPanel from './pages/AdminPanel'
 import Product from './pages/Product'
 import Policy from './pages/Policy'
 import Account from './pages/Account'
+import ProductSearch from './pages/ProductSearch'
 import { NotFound } from './components/ErrorBoundary'
 const Guard = ({ role, children }) => { const { user, role: r, home } = useApp(); return !user ? <Navigate to="/login" replace /> : r !== role ? <Navigate to={home} replace /> : children }
 const Public = ({ children }) => { const { user, home } = useApp(); return user ? <Navigate to={home} replace /> : children }
@@ -28,6 +29,7 @@ export default function App() {
     <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
     <Route path="/verify-code" element={<Public><VerifyCode /></Public>} />
     <Route path="/reset-password" element={<Public><ResetPassword /></Public>} />
+    <Route path="/search" element={<ProductSearch />} />
     <Route path="/product/:id" element={<Product />} />
     <Route path="/store" element={<Store />} />
     <Route path="/store/:slug" element={<Store />} />

@@ -6,13 +6,13 @@ export default function Shell({ children }) {
   const { user, role, home, logout, cartCount, dark, setDark } = useApp(), nav = useNavigate(), { pathname } = useLocation()
   const [query, setQuery] = useState('')
   const location = useLocation()
-  useEffect(() => setQuery(new URLSearchParams(location.search).get('search') || ''), [location.search])
+  useEffect(() => setQuery(new URLSearchParams(location.search).get('q') || ''), [location.search])
   const shop = () => pathname === '/home' ? document.getElementById('category-list')?.scrollIntoView({ behavior: 'smooth' }) : nav('/home#category-list')
   return <>
     <nav><div className="wrap">
       {role === 'customer' ? <>
         <Link className="logo customer-logo" to={home} aria-label="ShopEase home"><span className="brand-mark"><img src="/shopease-logo.png" alt="" /></span><span>ShopEase</span></Link>
-        <form className="customer-search" onSubmit={e => { e.preventDefault(); nav('/home?search=' + encodeURIComponent(query.trim()) + '#products') }}>
+        <form className="customer-search" onSubmit={e => { e.preventDefault(); nav('/search?q=' + encodeURIComponent(query.trim())) }}>
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products and stores..." aria-label="Search products and stores" />
           <button type="submit" aria-label="Search">⌕</button>
         </form>
