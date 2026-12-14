@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import './Product.css'
+import Recommendations from '../components/Recommendations'
 import { AskSeller } from '../components/Questions'
 import PincodeCheck from '../components/PincodeCheck'
 import ReviewList from '../components/ReviewList'
@@ -62,5 +63,6 @@ export default function Product() {
         {user && <form onSubmit={review}><select name="rating">{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} ★</option>)}</select><textarea name="comment" maxLength={1000} placeholder="Your review" /><button className="btn s">Submit review</button></form>}
       </>}
     </div>
+    <Recommendations id={p.id} />
   </div>
 }
