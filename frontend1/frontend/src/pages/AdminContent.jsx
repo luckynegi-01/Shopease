@@ -2,6 +2,7 @@ import { api, list, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import AccessControl from '../components/AccessControl'
 import Reports from '../components/Reports'
+import AuditTrail from '../components/AuditTrail'
 
 export default function AdminContent() {
   const { notify } = useApp()
@@ -71,5 +72,6 @@ export default function AdminContent() {
     </tr>)}</tbody></table></div>
     <AccessControl />
     <Reports />
+    <AuditTrail />
   </>
 }
