@@ -3,6 +3,7 @@ import { useApp } from '../AppContext'
 import AccessControl from '../components/AccessControl'
 import Reports from '../components/Reports'
 import AuditTrail from '../components/AuditTrail'
+import FraudList from '../components/FraudList'
 
 export default function AdminContent() {
   const { notify } = useApp()
@@ -71,6 +72,7 @@ export default function AdminContent() {
       <td><button className="btn s d" onClick={() => remove('/api/delivery-zones/' + z.id, zones)}>Delete</button></td>
     </tr>)}</tbody></table></div>
     <AccessControl />
+    <FraudList />
     <Reports />
     <AuditTrail />
   </>

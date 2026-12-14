@@ -28,6 +28,7 @@ public class PaymentService {
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
     private final OrderRepository orders;
     private final ApplicationEventPublisher events;
+    private final com.example.shop.repository.PaymentFailureRepository failures;
     private final String keyId, keySecret, webhookSecret;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper mapper = new ObjectMapper();
@@ -35,11 +36,13 @@ public class PaymentService {
     public record Checkout(String keyId, String razorpayOrderId, long amount) {}
 
     public PaymentService(OrderRepository orders, ApplicationEventPublisher events,
+                          com.example.shop.repository.PaymentFailureRepository failures,
                           @Value("${app.razorpay.key-id:}") String keyId,
                           @Value("${app.razorpay.key-secret:}") String keySecret,
                           @Value("${app.razorpay.webhook-secret:}") String webhookSecret) {
         this.orders = orders;
         this.events = events;
+        this.failures = failures;
         this.keyId = keyId.trim();
         this.keySecret = keySecret.trim();
         this.webhookSecret = webhookSecret.trim();
@@ -77,6 +80,10 @@ public class PaymentService {
         try {
             JsonNode root = mapper.readTree(body);
             String event = root.path("event").asText();
+            if (event.equals("payment.failed")) {
+                recordFailure(root.at("/payload/payment/entity"));
+                return;
+            }
             if (event.equals("refund.processed") || event.equals("refund.failed")) {
                 refundUpdate(root.at("/payload/refund/entity"), event.equals("refund.processed"));
                 return;
@@ -108,6 +115,19 @@ public class PaymentService {
             if (processed) o.setRefundedAt(Instant.now());
             events.publishEvent(new OrderEvent(o.getId(),
                     processed ? OrderEvent.Type.REFUND_PROCESSED : OrderEvent.Type.REFUND_FAILED));
+        });
+    }
+
+    private void recordFailure(JsonNode payment) {
+        String paymentId = payment.path("id").asText();
+        String orderId = payment.path("order_id").asText();
+        if (paymentId.isEmpty() || orderId.isEmpty()) return;
+        orders.findWithLockByRazorpayOrderId(orderId).ifPresent(o -> {
+            if (failures.existsByPaymentId(paymentId)) return;
+            var failure = new com.example.shop.entity.PaymentFailure();
+            failure.setPaymentId(paymentId);
+            failure.setUserId(o.getUser().getId());
+            failures.save(failure);
         });
     }
 
