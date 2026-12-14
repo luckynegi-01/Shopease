@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api, list, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import ProductCard from '../components/ProductCard'
+import { StoreHeader } from '../components/StoreProfile'
 import { Reveal } from '../components/Fx'
 function useAdd() {
   const nav = useNavigate(), { user, role, notify, refreshCart } = useApp()
@@ -42,7 +43,7 @@ export default function Store() {
   if (loading) return <div className="wrap sec empty">Loading…</div>
   if (error) return <div className="wrap sec empty">{error}</div>
   const [s, pr] = data, ps = list(pr)
-  return <div className="wrap sec"><h2>{s.name || slug}</h2><p className="sub">{s.description || 'All products from this store.'}</p>
+  return <div className="wrap sec"><StoreHeader slug={slug} /><h2>{s.name || slug}</h2><p className="sub">{s.description || 'All products from this store.'}</p>
     <form className="bar" onSubmit={e => { e.preventDefault(); setTerm(q) }}><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search in this store (optional)" aria-label="Search" /><button className="btn s">Search</button></form>
     <div className="grid">{ps.map(p => <ProductCard key={p.id} p={p} onAdd={add} />)}{!ps.length && <div className="empty">No products found.</div>}</div></div>
 }

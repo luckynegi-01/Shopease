@@ -5,6 +5,7 @@ import { useApp } from '../AppContext'
 import { payOrder } from '../razorpay'
 import Tracking from './Tracking'
 import Returns from './Returns'
+import PrintDocs from './PrintDocs'
 
 // Rules enforced by the backend: unpaid -> CANCEL only; paid -> PENDING > CONFIRMED > SHIPPED > DELIVERED (cannot cancel after SHIPPED)
 const PAID_NEXT = { PENDING: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['SHIPPED', 'CANCELLED'], SHIPPED: ['DELIVERED'] }
@@ -61,6 +62,7 @@ export default function OrderCard({ o, admin, done }) {
     {(o.shipping > 0 || o.discount > 0) && <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--mut)' }}>
       {o.shipping > 0 && <>Shipping: {inr(o.shipping)} </>}{o.discount > 0 && <>Coupon {o.couponCode}: −{inr(o.discount)}</>}</p>}
     <Tracking o={o} seller={admin} />
+    <PrintDocs o={o} seller={admin} />
     {o.status === 'DELIVERED' && <Returns orderId={o.id} seller={admin} />}
     {o.cancelReason && <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--mut)' }}>{o.cancelReason}</p>}
     {refundText && <p role="status" style={{ margin: '8px 0 0', fontSize: 14, fontWeight: 700 }}>{refundText}</p>}
