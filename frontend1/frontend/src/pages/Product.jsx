@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import './Product.css'
+import NotifyMe from '../components/NotifyMe'
 import Recommendations from '../components/Recommendations'
 import { AskSeller } from '../components/Questions'
 import PincodeCheck from '../components/PincodeCheck'
@@ -43,6 +44,7 @@ export default function Product() {
         <p>{reviews.length ? `★ ${avg} (${reviews.length} reviews)` : 'No reviews yet'}</p>
         <VariantPicker id={p.id} />
         <PincodeCheck />
+        {p.stock === 0 && <NotifyMe id={p.id} />}
         <AskSeller productId={p.id} />
         <p className="pd-price"><b>{inr(p.price)}</b>{off > 0 && <><s>{inr(p.mrp)}</s><span>{off}% OFF</span></>}</p>
         {p.delivery && <p>🚚 {p.delivery}</p>}
