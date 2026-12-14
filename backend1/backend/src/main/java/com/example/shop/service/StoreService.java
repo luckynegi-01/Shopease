@@ -1,17 +1,20 @@
 package com.example.shop.service;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.shop.dto.Dtos.*;
+import com.example.shop.dto.Dtos.StoreRequest;
+import com.example.shop.dto.Dtos.StoreResponse;
 import com.example.shop.entity.Store;
 import com.example.shop.exception.ApiException;
 import com.example.shop.repository.StoreRepository;
 import com.example.shop.repository.UserRepository;
 import com.example.shop.security.AuthUser;
 import com.example.shop.util.Slugs;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class StoreService {
@@ -31,6 +34,7 @@ public class StoreService {
         if (stores.existsBySlug(slug)) throw new ApiException(HttpStatus.CONFLICT, "This store slug is already taken");
 
         Store s = new Store();
+        s.setApproved(false); // admin approve karega tab products public honge
         s.setOwner(users.getReferenceById(user.id()));
         s.setName(req.name().trim());
         s.setSlug(slug);

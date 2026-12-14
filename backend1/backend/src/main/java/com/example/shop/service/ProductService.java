@@ -44,6 +44,11 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductPage list(String slug, String q, int page, int limit) {
         Store s = store(slug);
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean manager = auth != null && auth.getPrincipal() instanceof AuthUser u
+                && ("ADMIN".equals(u.role()) || s.getOwner().getId().equals(u.id()));
+        // Approval se pehle products sirf seller aur admin ko dikhte hain
+        if (!s.approved() && !manager) return new ProductPage(java.util.List.of(), 1, limit, 0);
         int pg = Math.max(1, page);
         int lim = Math.min(50, Math.max(1, limit));
         Page<Product> res = products.findByStoreIdAndActiveTrueAndTitleContainingIgnoreCase(

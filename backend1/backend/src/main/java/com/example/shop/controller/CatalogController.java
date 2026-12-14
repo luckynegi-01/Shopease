@@ -37,6 +37,7 @@ public class CatalogController {
     @Transactional(readOnly = true)
     public List<StoreResponse> allStores() {
         return stores.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
+                .filter(com.example.shop.entity.Store::approved)
                 .map(s -> new StoreResponse(s.getId(), s.getName(), s.getSlug()))
                 .toList();
     }

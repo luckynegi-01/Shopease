@@ -1,21 +1,34 @@
 package com.example.shop.service;
 
-import com.example.shop.dto.Dtos.*;
-import com.example.shop.entity.*;
-import com.example.shop.exception.ApiException;
-import com.example.shop.repository.*;
-import com.example.shop.security.AuthUser;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import com.example.shop.dto.Dtos.*;
+import com.example.shop.dto.Dtos.OrderResponse;
+import com.example.shop.entity.CartItem;
+import com.example.shop.entity.Order;
+import com.example.shop.entity.OrderItem;
+import com.example.shop.entity.OrderStatus;
+import com.example.shop.entity.PaymentStatus;
+import com.example.shop.entity.Product;
+import com.example.shop.entity.Store;
+import com.example.shop.entity.User;
+import com.example.shop.exception.ApiException;
+import com.example.shop.repository.CartItemRepository;
+import com.example.shop.repository.OrderRepository;
+import com.example.shop.repository.ProductRepository;
+import com.example.shop.repository.StoreRepository;
+import com.example.shop.repository.UserRepository;
+import com.example.shop.security.AuthUser;
 
 @Service
 public class OrderService {
@@ -64,7 +77,7 @@ public class OrderService {
         Map<Long, List<CartItem>> byStore = new LinkedHashMap<>();
         for (CartItem ci : items) {
             Product p = ci.getProduct();
-            if (!p.isActive()) {
+            if (!p.isActive() || !p.getStore().approved()) {
                 throw new ApiException(HttpStatus.CONFLICT, "\"" + p.getTitle() + "\" is no longer available");
             }
             byStore.computeIfAbsent(p.getStore().getId(), k -> new ArrayList<>()).add(ci);
