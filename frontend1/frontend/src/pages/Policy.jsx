@@ -14,7 +14,7 @@ const PAGES = {
     ['What we collect', 'Name, email, shipping address, order history and payment reference numbers.'],
     ['Why we use it', 'To run your account, process and deliver orders, send password emails and prevent fraud.'],
     ['Who receives it', 'Sellers receive the details needed to deliver your order. Our service providers include Razorpay (payments), Brevo (email), and Vercel, Render and TiDB (hosting and database).'],
-    ['Browser storage', 'We store your login session and wishlist in your browser.'],
+    ['Browser storage', 'We store your login session in your browser and your wishlist in your account.'],
     ['Your choices', `To see, correct or delete your data, write to ${OWNER.email}.`]]],
   '/refund-policy': ['Cancellation and Refund Policy', [
     ['Cancellation', 'You can request cancellation by email before the order is shipped.'],

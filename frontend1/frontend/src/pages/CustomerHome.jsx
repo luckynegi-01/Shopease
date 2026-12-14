@@ -5,23 +5,15 @@ import { useApp } from '../AppContext'
 import ProductCard from '../components/ProductCard'
 import { categories, categoryOf } from '../categories'
 import Banners from '../components/Banners'
+import useWishlist from '../useWishlist'
 import { loadAll } from './Store'
-
-function readWishlist() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('shopease-wishlist') || '[]')
-    return Array.isArray(saved) ? saved.map(String) : []
-  } catch {
-    return []
-  }
-}
 
 export default function CustomerHome() {
   const { user, cartCount, refreshCart, notify } = useApp()
   const [params] = useSearchParams()
   const { hash } = useLocation()
   const [category, setCategory] = useState('All')
-  const [wishlist, setWishlist] = useState(readWishlist)
+  const [wishlist, toggleWishlist] = useWishlist()
   const [showAll, setShowAll] = useState(false)
   const term = params.get('search') || ''
   const wishlistOnly = params.get('view') === 'wishlist'
@@ -45,18 +37,6 @@ export default function CustomerHome() {
     const matchesWishlist = !wishlistOnly || wishlist.includes(String(product.id))
     return matchesTerm && matchesCategory && matchesWishlist
   }), [products, term, category, wishlistOnly, wishlist])
-
-  const toggleWishlist = id => {
-    const key = String(id)
-    const next = wishlist.includes(key) ? wishlist.filter(item => item !== key) : [...wishlist, key]
-    try {
-      localStorage.setItem('shopease-wishlist', JSON.stringify(next))
-      setWishlist(next)
-      notify(next.includes(key) ? 'Added to wishlist' : 'Removed from wishlist')
-    } catch {
-      notify('Could not update your wishlist in this browser.', true)
-    }
-  }
 
   const addToCart = async id => {
     try {
