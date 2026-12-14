@@ -4,6 +4,7 @@ import AccessControl from '../components/AccessControl'
 import Reports from '../components/Reports'
 import AuditTrail from '../components/AuditTrail'
 import FraudList from '../components/FraudList'
+import { AdminPayouts } from '../components/Payouts'
 
 export default function AdminContent() {
   const { notify } = useApp()
@@ -74,6 +75,7 @@ export default function AdminContent() {
     <AccessControl />
     <FraudList />
     <Reports />
+    <AdminPayouts />
     <AuditTrail />
   </>
 }

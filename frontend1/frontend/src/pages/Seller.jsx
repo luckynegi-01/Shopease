@@ -6,6 +6,7 @@ import OrderCard from '../components/OrderCard'
 import ProductForm from '../components/ProductForm'
 import BulkUpload from '../components/BulkUpload'
 import Analytics from '../components/Analytics'
+import Payouts from '../components/Payouts'
 
 const Picker = ({ stores, slug, set }) => <div style={{ maxWidth: 260, marginBottom: 14 }}><select value={slug} onChange={e => set(e.target.value)} aria-label="Store">{stores.map(s => <option key={s.slug} value={s.slug}>{s.name}</option>)}</select></div>
 
@@ -72,6 +73,6 @@ function Overview({ stores }) {
 export default function Seller() {
   const { data, loading, reload } = useLoad(() => api('/api/stores/mine'), []), stores = list(data), [sel, set] = useState('')
   const slug = sel || stores[0]?.slug || ''
-  return <div className="wrap dash"><aside className="side"><NavLink to="/seller" end>Overview</NavLink><NavLink to="/seller/stores">Stores</NavLink><NavLink to="/seller/products">Products</NavLink><NavLink to="/seller/orders">Orders</NavLink><NavLink to="/seller/analytics">Analytics</NavLink></aside>
-    <div>{loading ? <div className="empty">Loading…</div> : <Routes><Route index element={<Overview stores={stores} />} /><Route path="stores" element={<Stores stores={stores} reload={reload} />} /><Route path="analytics" element={<Analytics stores={stores} />} /><Route path="products" element={<Products stores={stores} slug={slug} set={set} />} /><Route path="orders" element={<Orders stores={stores} slug={slug} set={set} />} /></Routes>}</div></div>
+  return <div className="wrap dash"><aside className="side"><NavLink to="/seller" end>Overview</NavLink><NavLink to="/seller/stores">Stores</NavLink><NavLink to="/seller/products">Products</NavLink><NavLink to="/seller/orders">Orders</NavLink><NavLink to="/seller/analytics">Analytics</NavLink><NavLink to="/seller/payouts">Payouts</NavLink></aside>
+    <div>{loading ? <div className="empty">Loading…</div> : <Routes><Route index element={<Overview stores={stores} />} /><Route path="stores" element={<Stores stores={stores} reload={reload} />} /><Route path="payouts" element={<Payouts stores={stores} />} /><Route path="analytics" element={<Analytics stores={stores} />} /><Route path="products" element={<Products stores={stores} slug={slug} set={set} />} /><Route path="orders" element={<Orders stores={stores} slug={slug} set={set} />} /></Routes>}</div></div>
 }
