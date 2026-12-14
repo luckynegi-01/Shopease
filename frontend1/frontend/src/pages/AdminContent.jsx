@@ -1,6 +1,7 @@
 import { api, list, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import AccessControl from '../components/AccessControl'
+import Reports from '../components/Reports'
 
 export default function AdminContent() {
   const { notify } = useApp()
@@ -69,5 +70,6 @@ export default function AdminContent() {
       <td><button className="btn s d" onClick={() => remove('/api/delivery-zones/' + z.id, zones)}>Delete</button></td>
     </tr>)}</tbody></table></div>
     <AccessControl />
+    <Reports />
   </>
 }
