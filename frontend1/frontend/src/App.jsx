@@ -2,7 +2,6 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useApp } from './AppContext'
 import Navbar from './components/Navbar'
-import Footer from './components/Footer'
 import Shell from './components/Shell'
 import Home from './pages/Home'
 import Auth from './pages/Auth'
@@ -40,5 +39,5 @@ export default function App() {
         {['/terms', '/privacy', '/refund-policy', '/shipping-policy', '/contact'].map(p => <Route key={p} path={p} element={<Policy />} />)}
     <Route path="/account" element={<Account />} />
     <Route path="*" element={<NotFound />} />  </Routes>
-  return user ? <><Shell>{routes}</Shell><Footer /></> : <><Navbar /><main>{routes}</main><Footer /></>
+  return user ? <Shell>{routes}</Shell> : <><Navbar /><main>{routes}</main></>
 }
