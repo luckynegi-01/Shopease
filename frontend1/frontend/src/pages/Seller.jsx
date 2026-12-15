@@ -63,7 +63,7 @@ function Overview({ stores }) {
   const sales = ords.filter(x => x.paymentStatus === 'PAID' && x.status !== 'CANCELLED')
   const rev = sales.reduce((t, x) => t + Number(x.total), 0)
   const fee = sales.reduce((t, x) => t + Number(x.commission || 0), 0)
-  const k = [['Stores', stores.length], ['Products', prods.length], ['Orders', ords.length], ['Paid sales', inr(rev)], ['Admin fee (10%)', inr(fee)], ['Aapki kamai', inr(rev - fee)]]
+  const k = [['Stores', stores.length], ['Products', prods.length], ['Orders', ords.length], ['Paid sales', inr(rev)], ['Admin fee (10%)', inr(fee)], ['Your earnings', inr(rev - fee)]]
   return <><h2 className="h">Seller overview</h2><div className="grid">{k.map(([l, v]) => <div className="card kpi" key={l}><span>{l}</span><b>{v}</b></div>)}</div>
     <div className="bar" style={{ margin: '28px 0 12px' }}><h2 className="h" style={{ margin: 0 }}>My products</h2><Link className="btn s" to="/seller/products">+ Add product</Link></div>
     <div className="tw card"><table><thead><tr><th>Title</th><th>Store</th><th>Price</th><th>Stock</th><th /></tr></thead><tbody>
