@@ -17,8 +17,8 @@ export default function Product() {
   const { id } = useParams(), nav = useNavigate(), { user, notify, refreshCart } = useApp()
   const { data: p, loading, error } = useLoad(() => api('/api/products/' + id), [id])
   const rv = useLoad(() => api(`/api/products/${id}/reviews`), [id]), reviews = Array.isArray(rv.data) ? rv.data : []
-  const [pic, setPic] = useState(0), [qty, setQty] = useState(1), [tab, setTab] = useState('Description')
-  useEffect(() => { setPic(0); setQty(1) }, [id])
+  const [pic, setPic] = useState(0), [qty, setQty] = useState(1), [tab, setTab] = useState('Description'), [showPincodeCheck, setShowPincodeCheck] = useState(false)
+  useEffect(() => { setPic(0); setQty(1); setShowPincodeCheck(false) }, [id])
   useSeo(p && {
     title: `${p.title} | ShopEase`,
     description: (p.description || `Buy ${p.title} online at ShopEase`).replace(/\s+/g, ' ').slice(0, 160),
@@ -36,6 +36,7 @@ export default function Product() {
     try { await api('/api/cart', { method: 'POST', body: { productId: p.id, quantity: qty } }); refreshCart(); notify('Added to cart'); if (go) nav('/dashboard/cart') }
     catch (e) { notify(e.message, true) }
   }
+  const buyNow = () => user ? setShowPincodeCheck(true) : nav('/login')
   const review = async e => {
     e.preventDefault(); const f = e.target, d = new FormData(f)
     try { await api(`/api/products/${id}/reviews`, { method: 'POST', body: { rating: +d.get('rating'), comment: d.get('comment') } }); notify('Review saved'); f.reset(); rv.reload() }
@@ -51,7 +52,6 @@ export default function Product() {
         {p.brand && <small>{p.brand}</small>}<h1>{p.title}</h1>
         <p>{reviews.length ? `★ ${avg} (${reviews.length} reviews)` : 'No reviews yet'}</p>
         <VariantPicker id={p.id} />
-        <PincodeCheck />
         {p.stock === 0 && <NotifyMe id={p.id} />}
         <AskSeller productId={p.id} />
         <p className="pd-price"><b>{inr(p.price)}</b>{off > 0 && <><s>{inr(p.mrp)}</s><span>{off}% OFF</span></>}</p>
@@ -59,7 +59,8 @@ export default function Product() {
         <ul>{lines(p.features).map(x => <li key={x}>{x}</li>)}</ul>
         {p.stock > 0 ? <>
           <p>Quantity: <button className="btn s o" onClick={() => setQty(Math.max(1, qty - 1))}>−</button> <b>{qty}</b> <button className="btn s o" onClick={() => setQty(Math.min(p.stock, qty + 1))}>+</button></p>
-          <div className="pd-buy"><button className="btn" onClick={() => add(false)}>🛒 Add to Cart</button><button className="btn o" onClick={() => add(true)}>⚡ Buy Now</button></div>
+          <div className="pd-buy"><button className="btn" onClick={() => add(false)}>🛒 Add to Cart</button><button className="btn o" onClick={buyNow}>⚡ Buy Now</button></div>
+          {showPincodeCheck && <PincodeCheck onAvailable={() => add(true)} />}
         </> : <p><b>Out of stock</b></p>}
         <p>{p.returnPolicy && <>↩ {p.returnPolicy} · </>}<Link to={'/store/' + p.storeSlug}>Visit store</Link></p>
       </div>

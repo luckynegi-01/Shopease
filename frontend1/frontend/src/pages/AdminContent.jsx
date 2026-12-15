@@ -16,6 +16,19 @@ export default function AdminContent() {
     e.preventDefault(); const f = e.target
     if (await run(() => api(url, { method: 'POST', body: Object.fromEntries([...new FormData(f)].filter(([, v]) => v !== '')) }), msg, src)) f.reset()
   }
+  const addCoupon = async e => {
+    e.preventDefault()
+    const form = e.target, values = Object.fromEntries(new FormData(form))
+    const percent = Number(values.percent || 0), flat = Number(values.flat || 0)
+    if ((percent > 0) === (flat > 0)) {
+      notify('Enter either a percent or a flat discount, not both', true)
+      return
+    }
+    if (await run(() => api('/api/coupons', {
+      method: 'POST',
+      body: Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''))
+    }), 'Coupon added', coupons)) form.reset()
+  }
   const remove = (url, src) => confirm('Delete this item?') && run(() => api(url, { method: 'DELETE' }), 'Deleted', src)
   return <>
     <h2 className="h">Categories</h2>
@@ -47,7 +60,7 @@ export default function AdminContent() {
 
     <h2 className="h" style={{ marginTop: 28 }}>Coupons</h2>
     {coupons.error && <p>{coupons.error}</p>}
-    <form className="card row" onSubmit={add('/api/coupons', 'Coupon added', coupons)}>
+    <form className="card row" onSubmit={addCoupon}>
       <input name="code" placeholder="Code (SAVE10)" required maxLength={30} />
       {[['percent', 'Percent off'], ['flat', 'or flat ₹ off'], ['minOrder', 'Minimum order ₹'], ['maxDiscount', 'Max discount ₹']]
         .map(([n, l]) => <input key={n} name={n} type="number" min="0" placeholder={l} />)}

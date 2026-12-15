@@ -79,11 +79,15 @@ public class CouponController {
     @PostMapping("/coupons")
     @PreAuthorize("hasRole('ADMIN')")
     public Coupon add(@Valid @RequestBody CouponRequest req) {
-        if (req.percent() == 0 && req.flat() == 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a percent or a flat discount");
+        if ((req.percent() > 0) == (req.flat() > 0)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Enter either a percent or a flat discount, not both");
+        }
+        String code = req.code().toUpperCase(Locale.ROOT);
+        if (coupons.findByCode(code).isPresent()) {
+            throw new ApiException(HttpStatus.CONFLICT, "A coupon with this code already exists");
         }
         Coupon c = new Coupon();
-        c.setCode(req.code().toUpperCase(Locale.ROOT));
+        c.setCode(code);
         c.setPercent(req.percent());
         c.setFlatPaise(req.flat() * 100);
         c.setMinPaise(req.minOrder() * 100);

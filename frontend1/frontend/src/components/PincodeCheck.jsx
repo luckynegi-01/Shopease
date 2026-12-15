@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { api } from '../api'
 
-export default function PincodeCheck() {
+export default function PincodeCheck({ onAvailable }) {
   const [pin, setPin] = useState(''), [msg, setMsg] = useState(null), [busy, setBusy] = useState(false)
   const check = async e => {
     e.preventDefault(); setBusy(true)
     try {
       const r = await api('/api/delivery/' + pin)
-      setMsg(!r.available ? { bad: true, text: 'Delivery is not available for this PIN code' }
-        : { text: r.configured ? `Delivery available, in about ${r.days} day${r.days > 1 ? 's' : ''}` : 'Delivery available' })
+      if (!r.available) setMsg({ bad: true, text: 'Delivery is not available for this PIN code' })
+      else {
+        setMsg({ text: r.configured ? `Delivery available, in about ${r.days} day${r.days > 1 ? 's' : ''}` : 'Delivery available' })
+        if (onAvailable) await onAvailable()
+      }
     } catch (x) { setMsg({ bad: true, text: x.message }) }
-    setBusy(false)
+    finally { setBusy(false) }
   }
   return <form onSubmit={check} style={{ margin: '10px 0' }}>
     <label>Check delivery</label>
