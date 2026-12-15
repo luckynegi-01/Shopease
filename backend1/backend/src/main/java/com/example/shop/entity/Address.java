@@ -31,4 +31,6 @@ public class Address {
     private String state;
     @Column(nullable = false, length = 6)
     private String pincode;
+        @Column(length = 10) private String label;
+    private Boolean isDefault;
 }

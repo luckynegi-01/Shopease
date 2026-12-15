@@ -37,5 +37,13 @@ public class User {
     private Instant createdAt = Instant.now();
     private Boolean blocked;
 
-    public boolean blocked() { return Boolean.TRUE.equals(blocked); }
+    public boolean blocked() { return Boolean.TRUE.equals(blocked); 
+        
+    }
+        @Column(length = 10) private String phone;
+    @Column(length = 10) private String gender;
+    @Column(length = 10) private String dob;          // yyyy-MM-dd
+    @Column(length = 150) private String bio;
+    @Column(length = 500) private String avatarUrl;
+    @Column(length = 500) private String prefs;       // JSON
 }
