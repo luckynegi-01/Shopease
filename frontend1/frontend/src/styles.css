@@ -215,6 +215,9 @@ img, video, iframe { max-width: 100%; }
 .bar input { flex: 1 1 180px; min-width: 0; }
 .customer-product-grid .pg .im img { max-width: none; }
 .tracking-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Har product card (Similar products, search, store...) me description chhoti: 2 line, poori product page pe */
+.pg .product-description{display:-webkit-box;overflow:hidden;color:var(--mut);font-size:13px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.pg>a>b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 
 @media(max-width:820px) {
   .hg { gap: 12px; }
