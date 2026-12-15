@@ -206,3 +206,72 @@ th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{c
 .pg .im { position: relative; }
 .pg .im > a { position: absolute; inset: 0; display: grid; place-items: center; }
 .pg .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* Shared small-screen layout safeguards */
+img, video, iframe { max-width: 100%; }
+.wrap, .customer-content, .dash>div, .card { min-width: 0; }
+.card, .customer-content { overflow-wrap: anywhere; }
+.side>* { flex: 0 0 auto; white-space: nowrap; }
+.bar input { flex: 1 1 180px; min-width: 0; }
+.customer-product-grid .pg .im img { max-width: none; }
+.tracking-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media(max-width:820px) {
+  .hg { gap: 12px; }
+  .dash { gap: 16px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 28px 16px; }
+  .stats h3 { font-size: clamp(28px, 7vw, 40px); }
+}
+
+@media(max-width:600px) {
+  .wrap { padding-right: 16px; padding-left: 16px; }
+  nav .wrap { gap: 8px; }
+  .logo { gap: 6px; font-size: 20px; }
+  .brand-mark { width: 42px; height: 42px; }
+  .nr { gap: 6px; }
+  .nr>.btn { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+  .nr>a.ibtn[aria-label="Cart"] { display: none; }
+  .wrap>.role { display: none; }
+  .wrap>button.btn.s.o, .wrap>button.btn.s { padding: 7px 9px; font-size: 12px; white-space: nowrap; }
+  .hero { padding: 42px 0 28px; }
+  .hero h1 { font-size: clamp(36px, 11vw, 54px); letter-spacing: -1.5px; }
+  .hero p.l { font-size: 16px; }
+  .stack { height: 300px; }
+  .pc { width: min(190px, 68vw); padding: 11px; }
+  section.sec { padding: 38px 0; }
+  .card { padding: 16px; }
+  .authx { width: 100%; }
+  .customer-layout { gap: 12px; }
+  .customer-section-heading { align-items: flex-start; }
+  .customer-product-tools { gap: 6px; }
+  .dash { padding-top: 16px; padding-bottom: 20px; }
+  .side { padding-bottom: 4px; }
+  .tw { max-width: 100%; }
+  th, td { padding: 9px 10px; }
+  .ftg { gap: 22px; padding-top: 38px; padding-bottom: 30px; }
+  .ftb { align-items: flex-start; flex-direction: column; }
+}
+
+@media(max-width:380px) {
+  .wrap { padding-right: 12px; padding-left: 12px; }
+  .logo { font-size: 18px; }
+  .brand-mark { width: 38px; height: 38px; }
+  .nr>.btn { padding: 7px 8px; font-size: 11px; }
+  .wrap>.logo>span:last-child { display: none; }
+  .wrap>button.btn.s.o { font-size: 0; }
+  .wrap>button.btn.s.o:before { content: "← Dashboard"; font-size: 12px; }
+  .authx { padding: 14px 12px 22px; }
+  .customer-hero { padding-right: 14px; padding-left: 14px; }
+  .customer-hero h1 { font-size: 28px; }
+  .customer-product-grid .pg { padding: 7px; }
+  .customer-product-grid .pg .im { height: 100px; }
+  .customer-benefits>div { gap: 6px; }
+}
+
+@media(hover:none) {
+  .btn:hover, .customer-categories button:hover { transform: none; }
+}
+
+@media(max-width:420px) {
+  .tracking-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+}

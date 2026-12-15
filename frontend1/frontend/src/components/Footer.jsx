@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { base } from '../api'
 import './Footer.css'
 const SOCIAL = [
   ['LinkedIn', <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></>],
@@ -20,7 +19,6 @@ export default function Footer() {
     <hr />
     <div className="soc">{SOCIAL.map(([n, svg]) => <a key={n} href="#" aria-label={n} onClick={e => e.preventDefault()}><svg viewBox="0 0 24 24">{svg}</svg></a>)}</div>
     <div className="ftb"><span>© {new Date().getFullYear()} ShopEase. All rights reserved.</span>
-      <button className="apib" onClick={() => { const v = prompt('Backend URL', base()); if (v) { localStorage.setItem('api', v.replace(/\/$/, '')); location.reload() } }}>API: {base()}</button>
       <span>Made in India 🇮🇳</span></div>
   </div></footer>
 }

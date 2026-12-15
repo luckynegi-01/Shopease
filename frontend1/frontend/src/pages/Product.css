@@ -7,3 +7,4 @@
 .pd th{text-align:left}
 @media(max-width:800px){.pd-top{grid-template-columns:1fr}.pd-thumbs{flex-direction:row;order:2;overflow:auto}.pd-thumbs button{min-width:72px}}
 .thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;margin-right:10px;vertical-align:middle}
+@media(max-width:520px){.pd{padding-top:16px}.pd-price{flex-wrap:wrap;gap:8px}.pd-price b{font-size:26px}.pd-buy{flex-wrap:wrap}.pd-buy .btn{min-width:120px}.pd-tabs{gap:14px;overflow-x:auto;white-space:nowrap}.pd-thumbs button{height:64px;min-width:64px}}

@@ -1,5 +1,6 @@
 package com.example.shop.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,4 +22,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Long> findIdByRazorpayPaymentId(@Param("paymentId") String paymentId);
     List<Order> findByUserIdOrderByIdDesc(Long userId);
     List<Order> findByStoreIdOrderByIdDesc(Long storeId);
+
+    /** Online orders jinka payment cutoff se pehle tak nahi aaya. */
+    @Query("select o.id from Order o where o.status = com.example.shop.entity.OrderStatus.PENDING "
+         + "and o.paymentStatus = com.example.shop.entity.PaymentStatus.UNPAID "
+         + "and (o.paymentMethod is null or o.paymentMethod <> 'COD') and o.createdAt < :cutoff")
+    List<Long> findExpiredUnpaidIds(@Param("cutoff") Instant cutoff);
 }

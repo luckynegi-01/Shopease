@@ -12,7 +12,6 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.shop.dto.Dtos.*;
 import com.example.shop.dto.Dtos.OrderResponse;
 import com.example.shop.entity.CartItem;
 import com.example.shop.entity.Order;
@@ -197,6 +196,14 @@ public class OrderService {
         };
         if (type != null) events.publishEvent(new OrderEvent(o.getId(), type));
         return Mapper.order(o);
+    }
+
+    /** Unpaid online order ko auto-cancel karke stock wapas karta hai (UnpaidOrderJob se). Dobara check karta hai ki order abhi bhi unpaid hai. */
+    @Transactional
+    public void expireUnpaid(Long id) {
+        orders.findWithLockById(id)
+                .filter(o -> o.getStatus() == OrderStatus.PENDING && o.getPaymentStatus() == PaymentStatus.UNPAID && !o.cod())
+                .ifPresent(o -> cancel(o, "Payment was not completed in time"));
     }
 
     /** Customer sirf apna order, aur sirf ship hone se pehle, cancel kar sakta hai. */

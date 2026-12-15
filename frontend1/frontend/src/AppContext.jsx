@@ -24,6 +24,10 @@ export function AppProvider({ children }) {
     let u = r.user; if (!u || !u.role) u = await api('/api/auth/me')
     localStorage.setItem('user', JSON.stringify(u)); setUser(u); nav(HOME[roleOf(u)])
   }
-  return <Ctx.Provider value={{ user, role, home, login, logout, cartCount, refreshCart, notify, dark, setDark }}>
+  async function googleLogin(credential) {
+    const r = await api('/api/auth/google', { method: 'POST', body: { credential } })
+    localStorage.setItem('token', r.token); localStorage.setItem('user', JSON.stringify(r.user)); setUser(r.user); nav(HOME[roleOf(r.user)])
+  }
+  return <Ctx.Provider value={{ user, role, home, login, googleLogin, logout, cartCount, refreshCart, notify, dark, setDark }}>
     {children}<div className={'toast' + (toast ? ' show' : '') + (toast?.err ? ' err' : '')} role="status">{toast?.msg}</div></Ctx.Provider>
 }

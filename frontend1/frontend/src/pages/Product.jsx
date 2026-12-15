@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api, inr, useLoad } from '../api'
 import { useApp } from '../AppContext'
 import './Product.css'
+import useSeo from '../useSeo'
 import NotifyMe from '../components/NotifyMe'
 import Recommendations from '../components/Recommendations'
 import { AskSeller } from '../components/Questions'
@@ -18,6 +19,13 @@ export default function Product() {
   const rv = useLoad(() => api(`/api/products/${id}/reviews`), [id]), reviews = Array.isArray(rv.data) ? rv.data : []
   const [pic, setPic] = useState(0), [qty, setQty] = useState(1), [tab, setTab] = useState('Description')
   useEffect(() => { setPic(0); setQty(1) }, [id])
+  useSeo(p && {
+    title: `${p.title} | ShopEase`,
+    description: (p.description || `Buy ${p.title} online at ShopEase`).replace(/\s+/g, ' ').slice(0, 160),
+    image: lines(p.images)[0] || p.imageUrl, path: '/product/' + p.id,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description || p.title,
+      image: lines(p.images).length ? lines(p.images) : [p.imageUrl].filter(Boolean), ...(p.brand && { brand: { '@type': 'Brand', name: p.brand } }),
+      offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: location.origin + '/product/' + p.id } } })
   if (loading) return <div className="empty">Loading…</div>
   if (!p) return <div className="empty">{error || 'Product not found'}</div>
   const pics = lines(p.images).length ? lines(p.images) : [p.imageUrl].filter(Boolean)

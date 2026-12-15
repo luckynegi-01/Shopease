@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useApp } from '../AppContext'
 import { digits, maskEmail } from '../Forgot'
+import GoogleButton from '../components/GoogleButton'
 import '../components/Forgot.css'
 
 const Eye = ({ off }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -46,6 +47,7 @@ function Login() {
       <Link className="flink" to="/forgot-password">Forgot password?</Link>
       <button className="go" disabled={busy}>{busy ? 'Please wait…' : 'Log In'}</button>
     </form>
+    <GoogleButton />
   </div></div>
 }
 
@@ -99,6 +101,7 @@ function Register() {
       <label>Email Address</label><input type="email" placeholder="you@gmail.com" required autoComplete="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} />
       <label>I want to</label><select value={f.role} onChange={e => setF({ ...f, role: e.target.value })}><option value="customer">Shop (customer)</option><option value="merchant">Sell (merchant)</option></select>
       <button className="go" disabled={busy}>{busy ? 'Sending OTP…' : 'Send OTP'}</button>
+      <GoogleButton />
     </form>}
 
     {step === 1 && <form onSubmit={verify}>

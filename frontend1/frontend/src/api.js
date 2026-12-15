@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-export const base = () => localStorage.getItem('api') || import.meta.env.VITE_API_URL || 'http://localhost:8080'
+export const base = () => import.meta.env.VITE_API_URL || 'http://localhost:8080'
 export async function api(p, { method = 'GET', body } = {}) {
   const h = { 'Content-Type': 'application/json' }
   const t = localStorage.getItem('token'); if (t) h.Authorization = 'Bearer ' + t
