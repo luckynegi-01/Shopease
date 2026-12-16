@@ -6,7 +6,8 @@ import AuditTrail from '../components/AuditTrail'
 import FraudList from '../components/FraudList'
 import { AdminPayouts } from '../components/Payouts'
 
-export default function AdminContent() {
+export default function AdminContent({ only }) {
+  const show = k => !only || only === k
   const { notify } = useApp()
   const cats = useLoad(() => api('/api/categories'), []), bans = useLoad(() => api('/api/banners'), []), coupons = useLoad(() => api('/api/coupons'), []), zones = useLoad(() => api('/api/delivery-zones'), [])
   const run = async (fn, msg, src) => {
@@ -31,6 +32,7 @@ export default function AdminContent() {
   }
   const remove = (url, src) => confirm('Delete this item?') && run(() => api(url, { method: 'DELETE' }), 'Deleted', src)
   return <>
+    {show('catalog') && <>
     <h2 className="h">Categories</h2>
     {cats.error && <p>{cats.error}</p>}
     <form className="card row" onSubmit={add('/api/categories', 'Category added', cats)}>
@@ -58,6 +60,9 @@ export default function AdminContent() {
         <button className="btn s d" onClick={() => remove('/api/banners/' + b.id, bans)}>Delete</button></td>
     </tr>)}</tbody></table></div>
 
+    </>}
+
+    {show('coupons') && <>
     <h2 className="h" style={{ marginTop: 28 }}>Coupons</h2>
     {coupons.error && <p>{coupons.error}</p>}
     <form className="card row" onSubmit={addCoupon}>
@@ -73,6 +78,9 @@ export default function AdminContent() {
       <td><button className="btn s o" onClick={() => run(() => api(`/api/coupons/${c.id}/toggle`, { method: 'PATCH' }), 'Updated', coupons)}>{c.active ? 'Disable' : 'Enable'}</button></td>
     </tr>)}</tbody></table></div>
 
+    </>}
+
+    {show('delivery') && <>
     <h2 className="h" style={{ marginTop: 28 }}>Delivery areas</h2>
     <p>No areas added means delivery everywhere. Once you add one, orders are accepted only for the listed areas.</p>
     {zones.error && <p>{zones.error}</p>}
@@ -85,10 +93,10 @@ export default function AdminContent() {
       <td>{z.prefix}xxx</td><td>{z.days} days</td>
       <td><button className="btn s d" onClick={() => remove('/api/delivery-zones/' + z.id, zones)}>Delete</button></td>
     </tr>)}</tbody></table></div>
-    <AccessControl />
-    <FraudList />
-    <Reports />
-    <AdminPayouts />
-    <AuditTrail />
+    </>}
+    {show('security') && <><AccessControl /><FraudList /></>}
+    {show('reports') && <Reports />}
+    {show('payouts') && <AdminPayouts />}
+    {show('audit') && <AuditTrail />}
   </>
 }
