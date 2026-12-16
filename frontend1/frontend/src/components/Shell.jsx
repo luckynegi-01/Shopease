@@ -7,8 +7,8 @@ export default function Shell({ children }) {
   const [query, setQuery] = useState('')
   const location = useLocation()
   useEffect(() => setQuery(new URLSearchParams(location.search).get('q') || ''), [location.search])
-    if (role === 'admin' && pathname.startsWith('/admin')) return <main>{children}</main>
-  const shop = () => pathname === '/home' ? document.getElementById('category-list')?.scrollIntoView({ behavior: 'smooth' }) : nav('/home#category-list')
+  if ((role === 'admin' && pathname.startsWith('/admin')) || (role === 'seller' && pathname.startsWith('/seller'))) return <main>{children}</main> 
+   const shop = () => pathname === '/home' ? document.getElementById('category-list')?.scrollIntoView({ behavior: 'smooth' }) : nav('/home#category-list')
   return <>
     <nav><div className="wrap">
       {role === 'customer' ? <>

@@ -71,7 +71,8 @@ public class CouponController {
     }
 
     @GetMapping("/coupons")
-    @PreAuthorize("hasRole('ADMIN')")
+    
+    @PreAuthorize("hasAnyRole('ADMIN','MERCHANT')")
     public List<Coupon> list() {
         return coupons.findAll();
     }
