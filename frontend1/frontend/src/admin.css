@@ -79,3 +79,33 @@
 @media(max-width:860px){.ad,.ad.coll{grid-template-columns:1fr}.ad-side{position:fixed;left:0;top:0;width:262px;transform:translateX(-100%)}.ad.open .ad-side{transform:none}
  .ad.open .ad-ov{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}.ad-top{padding:10px 14px}.ad-body{padding:16px 14px 40px}.ad-prof div{display:none}.ad-srch small{display:none}}
 @media(max-width:520px){.ad-kpis{grid-template-columns:1fr}.ad-qa{grid-template-columns:repeat(2,1fr)}.ad-head h1{font-size:23px}}
+/* ===== THEME FIX: light aur dark dono mode sahi dikhane ke liye ===== */
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+/* sidebar ke <nav> par global nav{} rule (halka box) lagta tha: wahi light mode ki asli problem thi */
+.ad-nav{position:static;top:auto;z-index:auto;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none;display:flex;flex-direction:column;gap:2px}
+.ad-nav a{color:#c9c6ea}.ad-nav a.active{color:#fff}
+.ad-t{min-width:0}
+.ad{color:var(--ink)}
+.ad input,.ad select,.ad textarea{color:var(--ink);background:var(--card);border-color:var(--line)}
+.ad input::placeholder,.ad textarea::placeholder{color:var(--mut);opacity:.85}
+.ad option{background:var(--card);color:var(--ink)}
+.ad input:disabled,.ad select:disabled{opacity:.6}
+.ad .card,.ad .tw.card{background:var(--card);color:var(--ink);border-color:var(--line)}
+.ad table,.ad th,.ad td{color:var(--ink)}.ad th{color:var(--mut)}
+.ad-t th{background:var(--bg);color:var(--mut)}
+.ad-top,.ad-card,.ad-pm,.ad-tip{color:var(--ink)}
+.ad-card h3{color:var(--ink)}.ad-attn h3,.ad-attn{color:#fff}
+.ad-qa a{color:var(--ink)}
+.ad-ib:hover,.ad-pm button:hover{background:var(--bg)}
+/* dark mode: badge aur pill ke rang dark ke hisaab se */
+:root[data-theme=dark] .ad-st{background:#374151;color:#e5e7eb}
+:root[data-theme=dark] .ad-st.DELIVERED{background:#14532d;color:#bbf7d0}
+:root[data-theme=dark] .ad-st.SHIPPED{background:#1e3a8a;color:#bfdbfe}
+:root[data-theme=dark] .ad-st.CONFIRMED{background:#4c1d95;color:#ddd6fe}
+:root[data-theme=dark] .ad-st.PENDING{background:#78350f;color:#fde68a}
+:root[data-theme=dark] .ad-st.CANCELLED{background:#7f1d1d;color:#fecaca}
+:root[data-theme=dark] .ad-pill{background:#78350f;color:#fde68a}
+:root[data-theme=dark] .ad-pill.z{background:#7f1d1d;color:#fecaca}
+:root[data-theme=dark] .ad-pill.sl-pill-ok{background:#14532d;color:#bbf7d0}
+:root[data-theme=dark] .ad-kpi{border-color:color-mix(in srgb,var(--t) 40%,var(--card))}
