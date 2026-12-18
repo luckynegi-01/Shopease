@@ -4,6 +4,7 @@ import { useApp } from './AppContext'
 import Navbar from './components/Navbar'
 import Shell from './components/Shell'
 import Home from './pages/Home'
+import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import { ForgotPassword, VerifyCode, ResetPassword } from './components/ForgotPassword'
 import Store from './pages/Store'
@@ -22,7 +23,8 @@ export default function App() {
   const { user } = useApp(), { pathname, hash } = useLocation()
   useEffect(() => { if (!hash) window.scrollTo(0, 0) }, [pathname, hash])
   const routes = <Routes>
-    <Route path="/" element={<Public><Home /></Public>} />
+    <Route path="/" element={<Public><Landing /></Public>} />
+    <Route path="/about" element={<Public><Home /></Public>} />
     <Route path="/login" element={<Public><Auth mode="login" /></Public>} />
     <Route path="/register" element={<Public><Auth mode="register" /></Public>} />
     <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
@@ -39,5 +41,5 @@ export default function App() {
         {['/terms', '/privacy', '/refund-policy', '/shipping-policy', '/contact'].map(p => <Route key={p} path={p} element={<Policy />} />)}
     <Route path="/account" element={<Account />} />
     <Route path="*" element={<NotFound />} />  </Routes>
-  return user ? <Shell>{routes}</Shell> : <><Navbar /><main>{routes}</main></>
+  return user ? <Shell>{routes}</Shell> : pathname === '/' ? <main>{routes}</main> : <><Navbar /><main>{routes}</main></>
 }
